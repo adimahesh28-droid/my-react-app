@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
-import { Checkbox, TaskInput, card, yellowBubble, purpleBubble, fredoka, P, PS, G, Y, WH } from '../components/ui'
+import { Checkbox, TaskInput, TaskDifficultyIcon, parseTaskDifficulty, card, yellowBubble, purpleBubble, fredoka, P, PS, G, Y, WH } from '../components/ui'
 
 const DAYS   = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December']
@@ -132,13 +132,17 @@ export default function Calendar({ session }) {
             </div>
             {selTasks.length === 0 && <p style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 600, color: '#8885CC', fontSize: 15, margin: '0 0 16px' }}>No tasks for this day yet!</p>}
             <div style={{ display: 'flex', flexDirection: 'column', marginBottom: 18 }}>
-              {selTasks.map(t => (
-                <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '11px 0', borderBottom: '2px dashed #ECEEFE' }}>
-                  <Checkbox done={t.done} onToggle={() => toggleTask(t.id, t.done)} />
-                  <span style={{ flex: 1, fontFamily: "'Nunito',sans-serif", fontWeight: 700, fontSize: 15, textDecoration: t.done ? 'line-through' : 'none', color: t.done ? '#B0AEDE' : '#2D2B6B' }}>{t.text}</span>
-                  <button onClick={() => deleteTask(t.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#B0AEDE', fontSize: 20, fontWeight: 700 }}>×</button>
-                </div>
-              ))}
+              {selTasks.map(t => {
+                const task = parseTaskDifficulty(t.text)
+                return (
+                  <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '11px 0', borderBottom: '2px dashed #ECEEFE' }}>
+                    <Checkbox done={t.done} onToggle={() => toggleTask(t.id, t.done)} />
+                    <TaskDifficultyIcon difficulty={task.difficulty} />
+                    <span style={{ flex: 1, fontFamily: "'Nunito',sans-serif", fontWeight: 700, fontSize: 15, textDecoration: t.done ? 'line-through' : 'none', color: t.done ? '#B0AEDE' : '#2D2B6B' }}>{task.text}</span>
+                    <button onClick={() => deleteTask(t.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#B0AEDE', fontSize: 20, fontWeight: 700 }}>×</button>
+                  </div>
+                )
+              })}
             </div>
             <TaskInput onAdd={addTask} placeholder="Add a task for this day…" />
           </div>

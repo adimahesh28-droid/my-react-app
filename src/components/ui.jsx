@@ -105,6 +105,41 @@ export function Checkbox({ done, onToggle }) {
   )
 }
 
+const TASK_DIFFICULTIES = {
+  H: { label: 'Hard', color: '#dc2626', background: '#fee2e2' },
+  M: { label: 'Medium', color: '#d97706', background: '#fef3c7' },
+  E: { label: 'Easy', color: '#16a34a', background: '#dcfce7' },
+}
+
+export function parseTaskDifficulty(value) {
+  const text = String(value ?? '')
+  const match = text.match(/^#([HME])(?:\s+|$)/i)
+  if (!match) return { text, difficulty: null }
+  const code = match[1].toUpperCase()
+  return {
+    text: text.slice(match[0].length).trimStart(),
+    difficulty: { code, ...TASK_DIFFICULTIES[code] },
+  }
+}
+
+export function TaskDifficultyIcon({ difficulty }) {
+  if (!difficulty) return null
+  return (
+    <span
+      role="img"
+      aria-label={`${difficulty.label} task`}
+      title={`${difficulty.label} task`}
+      style={{
+        width: 16, height: 16, flexShrink: 0, display: 'inline-flex',
+        alignItems: 'center', justifyContent: 'center', borderRadius: 4,
+        color: difficulty.color, background: difficulty.background,
+        fontFamily: "'Nunito',sans-serif", fontSize: 10, fontWeight: 900,
+        lineHeight: 1,
+      }}
+    >{difficulty.code}</span>
+  )
+}
+
 // ── Task Input ────────────────────────────────────────────
 export function TaskInput({ onAdd, placeholder }) {
   const [val, setVal] = useState('')
