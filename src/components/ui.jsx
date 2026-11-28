@@ -106,9 +106,9 @@ export function Checkbox({ done, onToggle }) {
 }
 
 const TASK_DIFFICULTIES = {
-  H: { label: 'Hard', color: '#dc2626', background: '#fee2e2' },
-  M: { label: 'Medium', color: '#d97706', background: '#fef3c7' },
-  E: { label: 'Easy', color: '#16a34a', background: '#dcfce7' },
+  H: { label: 'Hard', color: '#dc2626', background: '#fee2e2', border: '#f87171', shadow: '#b91c1c' },
+  M: { label: 'Medium', color: '#a16207', background: '#fef3c7', border: '#facc15', shadow: '#a16207' },
+  E: { label: 'Easy', color: '#15803d', background: '#dcfce7', border: '#4ade80', shadow: '#15803d' },
 }
 
 export function parseTaskDifficulty(value) {
@@ -131,8 +131,10 @@ export function TaskDifficultyIcon({ difficulty }) {
       title={`${difficulty.label} task`}
       style={{
         flexShrink: 0, display: 'inline-flex',
-        alignItems: 'center', justifyContent: 'center', borderRadius: 4,
+        alignItems: 'center', justifyContent: 'center', borderRadius: 7,
         color: difficulty.color, background: difficulty.background,
+        border: `2px solid ${difficulty.border}`,
+        boxShadow: `2px 2px 0 ${difficulty.shadow}`,
         padding: '3px 7px', fontFamily: "'Nunito',sans-serif",
         fontSize: 10, fontWeight: 900, lineHeight: 1.2, whiteSpace: 'nowrap',
       }}
