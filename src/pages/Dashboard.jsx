@@ -221,7 +221,7 @@ export default function Dashboard({ session }) {
             )
           })}
         </div>
-        <TaskInput onAdd={addTask} placeholder="Add a task for today…" />
+        <TaskInput onAdd={addTask} placeholder="Add a task for today…" showDifficulty />
       </div>
     </div>
   )

@@ -130,19 +130,20 @@ export function TaskDifficultyIcon({ difficulty }) {
       aria-label={`${difficulty.label} task`}
       title={`${difficulty.label} task`}
       style={{
-        width: 16, height: 16, flexShrink: 0, display: 'inline-flex',
+        flexShrink: 0, display: 'inline-flex',
         alignItems: 'center', justifyContent: 'center', borderRadius: 4,
         color: difficulty.color, background: difficulty.background,
-        fontFamily: "'Nunito',sans-serif", fontSize: 10, fontWeight: 900,
-        lineHeight: 1,
+        padding: '3px 7px', fontFamily: "'Nunito',sans-serif",
+        fontSize: 10, fontWeight: 900, lineHeight: 1.2, whiteSpace: 'nowrap',
       }}
-    >{difficulty.code}</span>
+    >{difficulty.label}</span>
   )
 }
 
 // ── Task Input ────────────────────────────────────────────
-export function TaskInput({ onAdd, placeholder }) {
+export function TaskInput({ onAdd, placeholder, showDifficulty = false }) {
   const [val, setVal] = useState('')
+  const [difficulty, setDifficulty] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   async function submit(event) {
@@ -151,8 +152,10 @@ export function TaskInput({ onAdd, placeholder }) {
     setSubmitting(true)
     setError('')
     try {
-      await onAdd(val.trim())
+      const prefix = difficulty ? `#${difficulty[0].toUpperCase()} ` : ''
+      await onAdd(`${prefix}${val.trim()}`)
       setVal('')
+      setDifficulty('')
     } catch (err) {
       setError(describeError(err) || 'Could not save. Please try again.')
     } finally {
@@ -170,6 +173,23 @@ export function TaskInput({ onAdd, placeholder }) {
             outline: 'none', fontFamily: "'Nunito','Poppins',sans-serif", fontWeight: 600,
             boxShadow: `3px 3px 0 ${PS}`,
           }} />
+        {showDifficulty && <select
+          aria-label="Task difficulty"
+          value={difficulty}
+          onChange={e => setDifficulty(e.target.value)}
+          disabled={submitting}
+          style={{
+            width: 116, flexShrink: 0, padding: '9px 8px', borderRadius: 12,
+            border: `2.5px solid ${PS}`, background: BG, color: P,
+            outline: 'none', fontFamily: "'Nunito','Poppins',sans-serif",
+            fontSize: 12, fontWeight: 800, boxShadow: `3px 3px 0 ${PS}`,
+          }}
+        >
+          <option value="">Difficulty</option>
+          <option value="easy">Easy</option>
+          <option value="medium">Medium</option>
+          <option value="hard">Hard</option>
+        </select>}
         <button type="submit" disabled={submitting} style={{
           padding: '11px 24px', borderRadius: 14, background: P, color: WH,
           border: '2.5px solid #1A1560', cursor: submitting ? 'wait' : 'pointer',

@@ -144,7 +144,7 @@ export default function Calendar({ session }) {
                 )
               })}
             </div>
-            <TaskInput onAdd={addTask} placeholder="Add a task for this day…" />
+            <TaskInput onAdd={addTask} placeholder="Add a task for this day…" showDifficulty />
           </div>
         )}
       </div>
