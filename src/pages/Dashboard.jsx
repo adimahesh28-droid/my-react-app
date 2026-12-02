@@ -1,6 +1,11 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { Ring, Checkbox, TaskInput, TaskDifficultyIcon, parseTaskDifficulty, card, yellowBubble, purpleBubble, fredoka, describeError, P, Y, AM, GS, G, BG, PS, WH } from '../components/ui'
+import flowStateImage from '../assets/moods/flow-state.png'
+import peakDayImage from '../assets/moods/peak-day.png'
+import encouragementImage from '../assets/moods/encouragement.png'
+import overwhelmedImage from '../assets/moods/overwhelmed.png'
+import './Dashboard.css'
 
 const DAYS   = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December']
@@ -142,6 +147,16 @@ export default function Dashboard({ session }) {
   const done = todayTasks.filter(t => t.done).length
   const pct  = todayTasks.length ? (done / todayTasks.length) * 100 : 0
   const streak = computeStreak(tasksByDate)
+  const completedHabits = habits.filter(h => habitLogs[h.id]).length
+  const missedHabits = habits.length - completedHabits
+  const accountName = session.user.user_metadata?.full_name || session.user.user_metadata?.name || session.user.email?.split('@')[0] || 'you'
+  const mood = missedHabits === 0
+    ? { title: 'Flow State', message: 'Every habit complete. You’re in the zone!', image: flowStateImage, alt: 'Focused and confident anime character', tone: 'flow' }
+    : missedHabits === 1
+      ? { title: 'Peak Day!', message: 'You’re doing great. Finish that last habit!', image: peakDayImage, alt: 'Calm and confident anime character', tone: 'peak' }
+      : missedHabits <= 3
+        ? { title: `Come on, ${accountName}!`, message: 'You can do it — one step at a time.', image: encouragementImage, alt: 'Anime character encouraging you to keep going', tone: 'encourage' }
+        : { title: 'I’m Overwhelmed', message: 'Take a breath. Start with one small habit.', image: overwhelmedImage, alt: 'Tired anime character resting at a desk', tone: 'overwhelmed' }
 
   if (loading) return <div style={{ ...fredoka, fontSize: 20, color: P, padding: '3rem', textAlign: 'center' }}>Loading your day...</div>
 
@@ -184,22 +199,37 @@ export default function Dashboard({ session }) {
       {/* Habits */}
       {habits.length > 0 && (
         <div style={card}>
-          <div style={{ ...yellowBubble(20), marginBottom: 16 }}>Daily Habits</div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-            {habits.map(h => {
-              const checked = habitLogs[h.id]
-              return (
-                <button key={h.id} onClick={() => toggleHabit(h.id)} style={{
-                  padding: '9px 20px', borderRadius: 24, cursor: 'pointer',
-                  background: checked ? GS : BG, color: checked ? G : P,
-                  border: `2px solid ${checked ? G : '#C5C3E8'}`,
-                  ...fredoka, fontSize: 15, boxShadow: checked ? '2px 2px 0 #15803d' : '2px 2px 0 #C5C3E8',
-                  transition: 'all .15s',
-                }}>
-                  {checked ? '✓ ' : ''}{h.name}
-                </button>
-              )
-            })}
+          <div className="dashboard-habits-layout">
+            <section className="dashboard-habits-list">
+              <div style={{ ...yellowBubble(20), marginBottom: 16 }}>Daily Habits</div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                {habits.map(h => {
+                  const checked = habitLogs[h.id]
+                  return (
+                    <button key={h.id} onClick={() => toggleHabit(h.id)} style={{
+                      padding: '9px 20px', borderRadius: 24, cursor: 'pointer',
+                      background: checked ? GS : BG, color: checked ? G : P,
+                      border: `2px solid ${checked ? G : '#C5C3E8'}`,
+                      ...fredoka, fontSize: 15, boxShadow: checked ? '2px 2px 0 #15803d' : '2px 2px 0 #C5C3E8',
+                      transition: 'all .15s',
+                    }}>
+                      {checked ? '✓ ' : ''}{h.name}
+                    </button>
+                  )
+                })}
+              </div>
+            </section>
+            <aside className="dashboard-habit-mood" aria-live="polite">
+              <img className="dashboard-mood-avatar" src={mood.image} alt={mood.alt} />
+              <div className="dashboard-mood-copy">
+                <div className={`dashboard-mood-title dashboard-mood-title--${mood.tone}`}>{mood.title}</div>
+                <div className="dashboard-mood-message">{mood.message}</div>
+                <div className="dashboard-mood-count">
+                  <span className="dashboard-mood-check" aria-hidden="true">✓</span>
+                  {completedHabits} / {habits.length} habits completed
+                </div>
+              </div>
+            </aside>
           </div>
         </div>
       )}
