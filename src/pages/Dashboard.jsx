@@ -148,15 +148,15 @@ export default function Dashboard({ session }) {
   const pct  = todayTasks.length ? (done / todayTasks.length) * 100 : 0
   const streak = computeStreak(tasksByDate)
   const completedHabits = habits.filter(h => habitLogs[h.id]).length
-  const missedHabits = habits.length - completedHabits
+  const habitCompletionPct = habits.length ? (completedHabits / habits.length) * 100 : 0
   const accountName = session.user.user_metadata?.full_name || session.user.user_metadata?.name || session.user.email?.split('@')[0] || 'you'
-  const mood = missedHabits === 0
-    ? { title: 'Flow State', message: 'Every habit complete. You’re in the zone!', image: flowStateImage, alt: 'Focused and confident anime character', tone: 'flow' }
-    : missedHabits === 1
-      ? { title: 'Peak Day!', message: 'You’re doing great. Finish that last habit!', image: peakDayImage, alt: 'Calm and confident anime character', tone: 'peak' }
-      : missedHabits <= 3
-        ? { title: `Come on, ${accountName}!`, message: 'You can do it — one step at a time.', image: encouragementImage, alt: 'Anime character encouraging you to keep going', tone: 'encourage' }
-        : { title: 'I’m Overwhelmed', message: 'Take a breath. Start with one small habit.', image: overwhelmedImage, alt: 'Tired anime character resting at a desk', tone: 'overwhelmed' }
+  const mood = habitCompletionPct < 20
+    ? { title: 'I’m Overwhelmed', message: 'Take a breath. Start with one small habit.', image: overwhelmedImage, alt: 'Tired anime character resting at a desk', tone: 'overwhelmed' }
+    : habitCompletionPct <= 60
+      ? { title: `Come on, ${accountName}!`, message: 'You can do it — one step at a time.', image: encouragementImage, alt: 'Anime character encouraging you to keep going', tone: 'encourage' }
+      : habitCompletionPct <= 90
+        ? { title: 'Peak Day!', message: 'You’re building great momentum. Keep it up!', image: peakDayImage, alt: 'Calm and confident anime character', tone: 'peak' }
+        : { title: 'Flow State', message: 'You’re in the zone — keep that rhythm!', image: flowStateImage, alt: 'Focused and confident anime character', tone: 'flow' }
 
   if (loading) return <div style={{ ...fredoka, fontSize: 20, color: P, padding: '3rem', textAlign: 'center' }}>Loading your day...</div>
 
@@ -226,7 +226,7 @@ export default function Dashboard({ session }) {
                 <div className="dashboard-mood-message">{mood.message}</div>
                 <div className="dashboard-mood-count">
                   <span className="dashboard-mood-check" aria-hidden="true">✓</span>
-                  {completedHabits} / {habits.length} habits completed
+                  {completedHabits} / {habits.length} habits completed · {Math.round(habitCompletionPct)}%
                 </div>
               </div>
             </aside>
