@@ -62,6 +62,7 @@ export function Ring({ pct, size = 110, stroke = 9 }) {
   const ringBg    = mood === 'happy' ? '#dcfce7' : mood === 'meh' ? '#fef3c7' : '#fee2e2'
 
   const fr = 26
+  const imageRadius = r - stroke / 2
   const eyeY = cy - 7, eyeOff = 9, eyeR = 3
   const mouthY = cy + 10, mouthW = 14
   let mouthPath
@@ -78,10 +79,10 @@ export function Ring({ pct, size = 110, stroke = 9 }) {
       {mood === 'happy' ? <>
         <defs>
           <clipPath id={faceClipId}>
-            <circle cx={cx} cy={cy} r={fr} />
+            <circle cx={cx} cy={cy} r={imageRadius} />
           </clipPath>
         </defs>
-        <image href={taskCompleteFace} x={cx-fr} y={cy-fr} width={fr*2} height={fr*2}
+        <image href={taskCompleteFace} x={cx-imageRadius} y={cy-imageRadius} width={imageRadius*2} height={imageRadius*2}
           preserveAspectRatio="xMidYMid slice" clipPath={`url(#${faceClipId})`} />
       </> : <>
         <circle cx={cx} cy={cy} r={fr} fill={ringBg} style={{ transition: 'fill .4s ease' }} />
