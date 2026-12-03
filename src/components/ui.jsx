@@ -2,15 +2,16 @@ import { useId, useState } from 'react'
 import taskCompleteFace from '../assets/moods/tasks-complete.png'
 
 // ── Palette ───────────────────────────────────────────────
-export const P  = '#4B47B0'
-export const PL = '#6B67D4'
-export const PS = '#ECEEFE'
+export const P  = 'var(--purple)'
+export const PL = 'var(--purple-light)'
+export const PS = 'var(--border)'
 export const Y  = '#F5C842'
-export const G  = '#22c55e'
-export const GS = '#dcfce7'
-export const AM = '#f59e0b'
-export const BG = '#F8F7FF'
-export const WH = '#FFFFFF'
+export const G  = 'var(--green)'
+export const GS = 'var(--green-soft)'
+export const AM = 'var(--amber)'
+export const BG = 'var(--input-bg)'
+export const WH = 'var(--surface)'
+export const WHITE = '#FFFFFF'
 
 export const fredoka = { fontFamily: "'Fredoka One', cursive" }
 
@@ -34,7 +35,7 @@ export const card = {
   borderRadius: 20,
   border: `2px solid ${PS}`,
   padding: '1.4rem 1.6rem',
-  boxShadow: `4px 4px 0 ${PS}`,
+  boxShadow: '4px 4px 0 var(--card-shadow)',
 }
 export function describeError(error) {
   if (!error) return 'Unknown error'
@@ -105,10 +106,10 @@ export function Checkbox({ done, onToggle }) {
   return (
     <div onClick={onToggle} style={{
       width: 24, height: 24, borderRadius: 8, flexShrink: 0, cursor: 'pointer',
-      border: `3px solid ${done ? P : '#C5C3E8'}`,
+      border: `3px solid ${done ? P : 'var(--border-strong)'}`,
       background: done ? P : WH,
       display: 'flex', alignItems: 'center', justifyContent: 'center',
-      transition: 'all .15s', boxShadow: done ? '2px 2px 0 #1A1560' : '2px 2px 0 #C5C3E8',
+      transition: 'all .15s', boxShadow: done ? '2px 2px 0 #1A1560' : '2px 2px 0 var(--border-strong)',
     }}>
       {done && <svg width="12" height="10" viewBox="0 0 12 10"><path d="M1 5l3.5 3.5 6.5-7" stroke="#fff" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>}
     </div>
@@ -181,7 +182,7 @@ export function TaskInput({ onAdd, placeholder, showDifficulty = false }) {
           placeholder={placeholder} disabled={submitting}
           style={{
             flex: 1, fontSize: 15, padding: '11px 16px', borderRadius: 14,
-            border: `2.5px solid ${PS}`, background: BG, color: '#2D2B6B',
+            border: `2.5px solid ${PS}`, background: BG, color: 'var(--text-primary)',
             outline: 'none', fontFamily: "'Nunito','Poppins',sans-serif", fontWeight: 600,
             boxShadow: `3px 3px 0 ${PS}`,
           }} />
@@ -203,7 +204,7 @@ export function TaskInput({ onAdd, placeholder, showDifficulty = false }) {
           <option value="hard">Hard</option>
         </select>}
         <button type="submit" disabled={submitting} style={{
-          padding: '11px 24px', borderRadius: 14, background: P, color: WH,
+          padding: '11px 24px', borderRadius: 14, background: P, color: WHITE,
           border: '2.5px solid #1A1560', cursor: submitting ? 'wait' : 'pointer',
           opacity: submitting ? .7 : 1,
           ...fredoka, fontSize: 16, boxShadow: '3px 3px 0 #1A1560',

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { loadUserProgress, saveUserProgress } from '../lib/userProgress'
-import { card, fredoka, P, PS, WH, BG, Y } from '../components/ui'
+import { card, fredoka, P, PS, WH, WHITE, BG, Y } from '../components/ui'
 
 const CAT_SYLLABUS = {
   VARC: {
@@ -288,7 +288,7 @@ export default function CatPrep({ session }) {
   const overallPct   = overallTotal ? Math.round((overallDone / overallTotal) * 100) : 0
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+    <div className="cat-prep-page" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {progressError && <div role="alert" style={{ background: '#fee2e2', color: '#991b1b', padding: '12px 16px', borderRadius: 12, fontWeight: 700 }}>CAT progress: {progressError}</div>}
 
       {/* Header */}
@@ -318,10 +318,10 @@ export default function CatPrep({ session }) {
           const sc       = CAT_SYLLABUS[sk]
           const isActive = activeSubject === sk
           return (
-            <div key={sk} onClick={() => setActiveSubject(sk)} style={{
+            <div key={sk} className="cat-prep-subject-card" data-active={isActive} onClick={() => setActiveSubject(sk)} style={{
               cursor: 'pointer',
               background: isActive ? sc.color : WH,
-              border: `3px solid ${isActive ? sc.color : '#C5C3E8'}`,
+              border: `3px solid ${isActive ? sc.color : 'var(--border-strong)'}`,
               borderRadius: 20, padding: '1.2rem 1.4rem',
               boxShadow: isActive ? `5px 5px 0 ${sc.color}88` : `4px 4px 0 ${PS}`,
               transition: 'all .2s',
@@ -329,13 +329,13 @@ export default function CatPrep({ session }) {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
                 <div>
                   <div style={{ ...fredoka, fontSize: 20, color: isActive ? '#fff' : sc.color, textShadow: isActive ? '1px 1px 0 rgba(0,0,0,.2)' : 'none' }}>{sk}</div>
-                  <div style={{ ...fredoka, fontSize: 11, color: isActive ? 'rgba(255,255,255,.75)' : '#8885CC', marginTop: 2 }}>
+                  <div style={{ ...fredoka, fontSize: 11, color: isActive ? 'rgba(255,255,255,.75)' : 'var(--text-muted)', marginTop: 2 }}>
                     {sc.totalQ}Q · {sc.totalMarks}M
                   </div>
                 </div>
                 <div style={{ textAlign: 'right' }}>
                   <div style={{ ...fredoka, fontSize: 26, color: isActive ? '#fff' : sc.color }}>{prog.watched}</div>
-                  <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 11, fontWeight: 700, color: isActive ? 'rgba(255,255,255,.7)' : '#8885CC' }}>/ {prog.total}</div>
+                  <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 11, fontWeight: 700, color: isActive ? 'rgba(255,255,255,.7)' : 'var(--text-muted)' }}>/ {prog.total}</div>
                 </div>
               </div>
               <div style={{ height: 8, borderRadius: 8, background: isActive ? 'rgba(255,255,255,.25)' : sc.accent }}>
@@ -351,7 +351,7 @@ export default function CatPrep({ session }) {
       <div style={{ ...card, padding: '1.4rem 1.6rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
           <div style={{ width: 14, height: 14, borderRadius: '50%', background: subjectColor, flexShrink: 0 }} />
-          <div style={{ ...fredoka, fontSize: 20, color: subjectColor }}>{subjectData.label} — Syllabus Tracker</div>
+          <div className="cat-prep-syllabus-title" style={{ ...fredoka, fontSize: 20, color: subjectColor }}>{subjectData.label} — Syllabus Tracker</div>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -361,23 +361,23 @@ export default function CatPrep({ session }) {
             const secPct = total ? (watched / total) * 100 : 0
 
             return (
-              <div key={sec.name} style={{ border: `2px solid ${subjectAccent}`, borderRadius: 16, overflow: 'hidden' }}>
+              <div key={sec.name} className="cat-prep-section" style={{ border: `2px solid ${subjectAccent}`, borderRadius: 16, overflow: 'hidden' }}>
                 {/* Section header */}
-                <div onClick={() => toggleSection(sec.name)} style={{
+                <div className="cat-prep-section-header" onClick={() => toggleSection(sec.name)} style={{
                   display: 'flex', alignItems: 'center', gap: 12, padding: '14px 18px',
                   cursor: 'pointer', background: isOpen ? subjectAccent : 'transparent', transition: 'background .15s',
                 }}>
                   <div style={{ flex: 1 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                      <span style={{ ...fredoka, fontSize: 16, color: subjectColor }}>{sec.name}</span>
-                      <span style={{ background: subjectColor, color: WH, borderRadius: 20, padding: '2px 10px', ...fredoka, fontSize: 12 }}>{watched}/{total}</span>
+                      <span className="cat-prep-section-title" style={{ ...fredoka, fontSize: 16, color: subjectColor }}>{sec.name}</span>
+                      <span style={{ background: subjectColor, color: WHITE, borderRadius: 20, padding: '2px 10px', ...fredoka, fontSize: 12 }}>{watched}/{total}</span>
                       {sec.questions > 0 && (
-                        <span style={{ background: subjectAccent, color: subjectColor, borderRadius: 20, padding: '2px 10px', ...fredoka, fontSize: 12, border: `1px solid ${subjectColor}44` }}>
+                        <span className="prep-question-badge" style={{ background: subjectAccent, color: subjectColor, borderRadius: 20, padding: '2px 10px', ...fredoka, fontSize: 12, border: `1px solid ${subjectColor}44` }}>
                           {sec.questions} in exam
                         </span>
                       )}
                       {totalQ > 0 && (
-                        <span style={{ background: '#FEF3C7', color: '#92400E', borderRadius: 20, padding: '2px 10px', ...fredoka, fontSize: 12, border: '1px solid #FCD34D' }}>
+                        <span className="prep-question-badge" style={{ background: '#FEF3C7', color: '#92400E', borderRadius: 20, padding: '2px 10px', ...fredoka, fontSize: 12, border: '1px solid #FCD34D' }}>
                           {totalQ} Qs done
                         </span>
                       )}
@@ -391,14 +391,14 @@ export default function CatPrep({ session }) {
 
                 {/* Topics */}
                 {isOpen && (
-                  <div style={{ borderTop: `2px solid ${subjectAccent}` }}>
+                  <div className="cat-prep-topics" style={{ borderTop: `2px solid ${subjectAccent}` }}>
                     {sec.topics.map((topic, ti) => {
                       const k   = topicKey(activeSubject, sec.name, topic)
                       const log = catLogs[k] || { watched: false, qCount: 0 }
                       const isEditingThis = editingQ === k
 
                       return (
-                        <div key={k} style={{
+                        <div key={k} className="cat-prep-topic-row" style={{
                           display: 'flex', alignItems: 'center', gap: 12,
                           padding: '12px 18px',
                           borderBottom: ti < sec.topics.length - 1 ? `1.5px dashed ${subjectAccent}` : 'none',
@@ -408,10 +408,10 @@ export default function CatPrep({ session }) {
                           {/* Watched checkbox */}
                           <div onClick={() => toggleWatched(k)} style={{
                             width: 22, height: 22, borderRadius: 7, flexShrink: 0, cursor: 'pointer',
-                            border: `2.5px solid ${log.watched ? subjectColor : '#C5C3E8'}`,
+                            border: `2.5px solid ${log.watched ? subjectColor : 'var(--border-strong)'}`,
                             background: log.watched ? subjectColor : WH,
                             display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            transition: 'all .15s', boxShadow: log.watched ? `2px 2px 0 ${subjectColor}88` : '2px 2px 0 #C5C3E8',
+                            transition: 'all .15s', boxShadow: log.watched ? `2px 2px 0 ${subjectColor}88` : '2px 2px 0 var(--border-strong)',
                           }}>
                             {log.watched && <svg width="11" height="9" viewBox="0 0 12 10"><path d="M1 5l3.5 3.5 6.5-7" stroke="#fff" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>}
                           </div>
@@ -419,7 +419,7 @@ export default function CatPrep({ session }) {
                           {/* Topic name */}
                           <span style={{
                             flex: 1, fontFamily: "'Nunito',sans-serif", fontWeight: 700, fontSize: 14,
-                            color: log.watched ? '#6B7280' : '#2D2B6B',
+                            color: log.watched ? 'var(--text-muted)' : 'var(--text-primary)',
                             textDecoration: log.watched ? 'line-through' : 'none', transition: 'all .15s',
                           }}>{topic}</span>
 
@@ -438,14 +438,14 @@ export default function CatPrep({ session }) {
                                 }}
                               />
                             ) : (
-                              <div onClick={() => setEditingQ(k)} style={{
+                              <div className="prep-question-count" data-has-count={log.qCount > 0} onClick={() => setEditingQ(k)} style={{
                                 display: 'flex', alignItems: 'center', gap: 4, cursor: 'pointer',
                                 background: log.qCount > 0 ? '#FEF3C7' : '#F3F4F6',
                                 border: `1.5px solid ${log.qCount > 0 ? '#FCD34D' : '#E5E7EB'}`,
                                 borderRadius: 8, padding: '3px 10px', transition: 'all .15s',
                               }}>
                                 <span style={{ fontSize: 12 }}>📝</span>
-                                <span style={{ ...fredoka, fontSize: 13, color: log.qCount > 0 ? '#92400E' : '#9CA3AF' }}>
+                                <span style={{ ...fredoka, fontSize: 13, color: log.qCount > 0 ? '#92400E' : 'var(--text-subtle)' }}>
                                   {log.qCount} Q{log.qCount !== 1 ? 's' : ''}
                                 </span>
                               </div>

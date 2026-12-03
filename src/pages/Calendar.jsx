@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
-import { Checkbox, TaskInput, TaskDifficultyIcon, parseTaskDifficulty, card, yellowBubble, purpleBubble, fredoka, P, PS, G, Y, WH } from '../components/ui'
+import { Checkbox, TaskInput, TaskDifficultyIcon, parseTaskDifficulty, card, yellowBubble, purpleBubble, fredoka, P, PS, G, Y, WH, WHITE } from '../components/ui'
 
 const DAYS   = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December']
@@ -77,7 +77,7 @@ export default function Calendar({ session }) {
 
   const navBtn = {
     background: 'none', border: `0.5px solid ${PS}`, borderRadius: 8,
-    padding: '7px 16px', cursor: 'pointer', fontSize: 16, color: '#2D2B6B',
+    padding: '7px 16px', cursor: 'pointer', fontSize: 16, color: 'var(--text-primary)',
     ...fredoka,
   }
 
@@ -93,7 +93,7 @@ export default function Calendar({ session }) {
 
         <div style={card}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 4, marginBottom: 12 }}>
-            {DAYS.map(d => <div key={d} style={{ textAlign: 'center', ...fredoka, fontSize: 13, color: '#6B67D4', padding: '4px 0' }}>{d}</div>)}
+            {DAYS.map(d => <div key={d} style={{ textAlign: 'center', ...fredoka, fontSize: 13, color: 'var(--purple-light)', padding: '4px 0' }}>{d}</div>)}
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 6 }}>
             {cells.map((day, i) => {
@@ -110,7 +110,7 @@ export default function Calendar({ session }) {
                   border: isToday && !isSel ? `2px solid ${P}` : '2px solid transparent',
                   transition: 'all .1s',
                 }}>
-                  <span style={{ ...fredoka, fontSize: 15, color: isSel ? WH : isToday ? P : '#2D2B6B' }}>{day}</span>
+                  <span style={{ ...fredoka, fontSize: 15, color: isSel ? WHITE : isToday ? P : 'var(--text-primary)' }}>{day}</span>
                   {tasks.length > 0 && <div style={{ width: 6, height: 6, borderRadius: '50%', margin: '3px auto 0', background: isSel ? 'rgba(255,255,255,.8)' : allDone ? G : Y, border: allDone ? 'none' : '1px solid #C49A10' }} />}
                 </div>
               )
@@ -123,23 +123,23 @@ export default function Calendar({ session }) {
       <div style={{ flex: 1 }}>
         {!selectedDay ? (
           <div style={{ ...card, textAlign: 'center', padding: '4rem 2rem' }}>
-            <div style={{ ...fredoka, fontSize: 18, color: '#B0AEDE' }}>← Pick a day to view tasks</div>
+            <div style={{ ...fredoka, fontSize: 18, color: 'var(--text-subtle)' }}>← Pick a day to view tasks</div>
           </div>
         ) : (
           <div style={card}>
             <div style={{ ...purpleBubble(18), color: P, textShadow: 'none', marginBottom: 16 }}>
               {DAYS[new Date(calMonth.y, calMonth.m, selectedDay).getDay()]}, {selectedDay} {MONTHS[calMonth.m]} {calMonth.y}
             </div>
-            {selTasks.length === 0 && <p style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 600, color: '#8885CC', fontSize: 15, margin: '0 0 16px' }}>No tasks for this day yet!</p>}
+            {selTasks.length === 0 && <p style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 600, color: 'var(--text-muted)', fontSize: 15, margin: '0 0 16px' }}>No tasks for this day yet!</p>}
             <div style={{ display: 'flex', flexDirection: 'column', marginBottom: 18 }}>
               {selTasks.map(t => {
                 const task = parseTaskDifficulty(t.text)
                 return (
-                  <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '11px 0', borderBottom: '2px dashed #ECEEFE' }}>
+                  <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '11px 0', borderBottom: '2px dashed var(--border)' }}>
                     <Checkbox done={t.done} onToggle={() => toggleTask(t.id, t.done)} />
                     <TaskDifficultyIcon difficulty={task.difficulty} />
-                    <span style={{ flex: 1, fontFamily: "'Nunito',sans-serif", fontWeight: 700, fontSize: 15, textDecoration: t.done ? 'line-through' : 'none', color: t.done ? '#B0AEDE' : '#2D2B6B' }}>{task.text}</span>
-                    <button onClick={() => deleteTask(t.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#B0AEDE', fontSize: 20, fontWeight: 700 }}>×</button>
+                    <span style={{ flex: 1, fontFamily: "'Nunito',sans-serif", fontWeight: 700, fontSize: 15, textDecoration: t.done ? 'line-through' : 'none', color: t.done ? 'var(--text-subtle)' : 'var(--text-primary)' }}>{task.text}</span>
+                    <button onClick={() => deleteTask(t.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-subtle)', fontSize: 20, fontWeight: 700 }}>×</button>
                   </div>
                 )
               })}

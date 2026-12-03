@@ -176,10 +176,10 @@ export default function Dashboard({ session }) {
         <div style={card}>
           <div style={{ ...fredoka, fontSize: 11, color: P, textTransform: 'uppercase', letterSpacing: 2, marginBottom: 6 }}>Streak</div>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
-            <span style={{ ...fredoka, fontSize: 48, lineHeight: 1, color: streak > 0 ? Y : '#C5C3E8', textShadow: streak > 0 ? '3px 3px 0 #7A5A00' : 'none' }}>{streak}</span>
-            <span style={{ ...fredoka, fontSize: 16, color: '#8885CC' }}>days</span>
+            <span style={{ ...fredoka, fontSize: 48, lineHeight: 1, color: streak > 0 ? Y : 'var(--text-subtle)', textShadow: streak > 0 ? '3px 3px 0 #7A5A00' : 'none' }}>{streak}</span>
+            <span style={{ ...fredoka, fontSize: 16, color: 'var(--text-muted)' }}>days</span>
           </div>
-          <div style={{ marginTop: 8, fontFamily: "'Nunito',sans-serif", fontWeight: 700, fontSize: 13, color: streak > 0 ? AM : '#B0AEDE' }}>
+          <div style={{ marginTop: 8, fontFamily: "'Nunito',sans-serif", fontWeight: 700, fontSize: 13, color: streak > 0 ? AM : 'var(--text-subtle)' }}>
             {streak === 0 ? 'Start your streak!' : streak > 13 ? 'On fire! 🔥' : streak > 6 ? 'Great run!' : 'Keep going!'}
           </div>
         </div>
@@ -189,9 +189,9 @@ export default function Dashboard({ session }) {
           <Ring pct={pct} size={110} />
           <div style={{ textAlign: 'center' }}>
             <div style={{ ...fredoka, fontSize: 22, lineHeight: 1, color: P }}>
-              {done}<span style={{ fontSize: 15, color: '#8885CC' }}> / {todayTasks.length}</span>
+              {done}<span style={{ fontSize: 15, color: 'var(--text-muted)' }}> / {todayTasks.length}</span>
             </div>
-            <div style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 700, fontSize: 12, color: '#8885CC', marginTop: 4 }}>tasks done</div>
+            <div style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 700, fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>tasks done</div>
           </div>
         </div>
       </div>
@@ -209,8 +209,8 @@ export default function Dashboard({ session }) {
                     <button key={h.id} onClick={() => toggleHabit(h.id)} style={{
                       padding: '9px 20px', borderRadius: 24, cursor: 'pointer',
                       background: checked ? GS : BG, color: checked ? G : P,
-                      border: `2px solid ${checked ? G : '#C5C3E8'}`,
-                      ...fredoka, fontSize: 15, boxShadow: checked ? '2px 2px 0 #15803d' : '2px 2px 0 #C5C3E8',
+                      border: `2px solid ${checked ? G : 'var(--border-strong)'}`,
+                      ...fredoka, fontSize: 15, boxShadow: checked ? '2px 2px 0 #15803d' : '2px 2px 0 var(--border-strong)',
                       transition: 'all .15s',
                     }}>
                       {checked ? '✓ ' : ''}{h.name}
@@ -237,16 +237,16 @@ export default function Dashboard({ session }) {
       {/* Tasks */}
       <div style={card}>
         <div style={{ ...yellowBubble(22), marginBottom: 16 }}>Today's Tasks</div>
-        {todayTasks.length === 0 && <p style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 600, color: '#8885CC', fontSize: 15, margin: '0 0 16px' }}>Nothing yet — add your first task!</p>}
+        {todayTasks.length === 0 && <p style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 600, color: 'var(--text-muted)', fontSize: 15, margin: '0 0 16px' }}>Nothing yet — add your first task!</p>}
         <div style={{ display: 'flex', flexDirection: 'column', marginBottom: 18 }}>
           {todayTasks.map(t => {
             const task = parseTaskDifficulty(t.text)
             return (
-              <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 0', borderBottom: '2px dashed #ECEEFE' }}>
+              <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 0', borderBottom: '2px dashed var(--border)' }}>
                 <Checkbox done={t.done} onToggle={() => toggleTask(t.id, t.done)} />
                 <TaskDifficultyIcon difficulty={task.difficulty} />
-                <span style={{ flex: 1, fontFamily: "'Nunito',sans-serif", fontWeight: 700, fontSize: 16, textDecoration: t.done ? 'line-through' : 'none', color: t.done ? '#B0AEDE' : '#2D2B6B', transition: 'all .15s' }}>{task.text}</span>
-                <button onClick={() => deleteTask(t.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#B0AEDE', fontSize: 20, padding: '2px 8px', fontWeight: 700 }}>×</button>
+                <span style={{ flex: 1, fontFamily: "'Nunito',sans-serif", fontWeight: 700, fontSize: 16, textDecoration: t.done ? 'line-through' : 'none', color: t.done ? 'var(--text-subtle)' : 'var(--text-primary)', transition: 'all .15s' }}>{task.text}</span>
+                <button onClick={() => deleteTask(t.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-subtle)', fontSize: 20, padding: '2px 8px', fontWeight: 700 }}>×</button>
               </div>
             )
           })}

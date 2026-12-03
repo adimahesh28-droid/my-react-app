@@ -7,7 +7,7 @@ import './GateMountain.css'
 const slug = value => value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 const STORAGE_KEY = 'gate_mountain_progress_v3'
 const OLD_KEYS = ['gate_mountain_os_v1', 'gate_mountain_progress_v2']
-const STATUS_COLOR = { mastered: GS, revise: '#fee2e2', not_started: WH }
+const STATUS_COLOR = { mastered: GS, revise: 'var(--danger-soft)', not_started: WH }
 const CLASS_COLOR = { Numerical: '#e0f2fe', 'Conceptual + Numerical': '#f3e8ff', Conceptual: PS }
 const CLASSIFY_NUMERICAL = /truth tabl|normal form|calculate|calculation|conversion|arithmetic|overflow|underflow|counting|permutation|combination|recurrence|generating function|coefficient extraction|probability|expectation|variance|distribution|matrix|determinant|rank|eigen|gaussian|lu decomposition|derivative|integration|integral|limit|maximum|minimum|numerical|truth table|simplif|minimiz|prime implicant|adder|subtractor|multiplex|decoder|encoder|comparator|parity|circuit design|flip-flop conversion|counter|state table|state diagram|register-based|address calculation|row-major|column-major|insertion|deletion|traversal|search|complexity|heap|hash|collision|probe|sorting|recursion tree|master theorem|knapsack|huffman|shortest path|spanning tree|graph traversal|disjoint-set|DFA|NFA|automata|language acceptance|parse tree|grammar|pumping lemma|Turing machine configuration|reduction|token|FIRST|FOLLOW|parsing table|shift-reduce|LR\(|SLR|LALR|translation|syntax-directed|backpatch|activation record|code-flow|data-flow|basic block|reaching definition|live-variable|available expression|process state|context switch|fork graph|scheduling|turnaround|waiting time|response time|Gantt|interleaving|Peterson|semaphore|producer-consumer|readers-writers|resource allocation graph|safe sequence|Banker|address translation|fragmentation|page table|effective access|page replacement|page fault|file allocation|inode|free-space|disk scheduling|head movement|ER model|cardinality|relational algebra|relational calculus|SQL quer|functional depend|candidate key|minimal cover|decomposition|serializability|precedence graph|schedule|lock-based|timestamp ordering|B-tree|B\+ tree|index height|join cost|query optimization|subnet|CIDR|fragmentation|checksum|CRC|ARQ|sliding-window|CSMA|routing|Dijkstra|Bellman-Ford|TCP|sequence number|congestion control|RTT|delay|throughput|bandwidth-delay|time, speed|work and rate|interest|data interpretation|equations|mensuration/i
 const CLASSIFY_MIXED = /mutual exclusion|functional depend|DFA minimization|TCP congestion control|equivalence relation|partial order|Hasse diagram|lattice|group|graph coloring|graph colouring|binary search tree|hashing|recursion|pointer|floating-point|cache|pipeline|synchronization|deadlock|virtual memory|SQL|normalization|transaction|routing|ARQ|congestion|distribution|random variable/i
@@ -195,8 +195,8 @@ export default function GateMountain({ session }) {
     event.target.value = ''
   }
 
-  if (!loaded) return <div style={{ padding: 24, color: '#344054' }}>Loading GATE Mountain…</div>
-  return <main className="gate-mountain-page" style={{ color: '#2D2B6B', fontFamily: "'Nunito', Arial, sans-serif" }}>
+  if (!loaded) return <div style={{ padding: 24, color: 'var(--text-primary)' }}>Loading GATE Mountain…</div>
+  return <main className="gate-mountain-page" style={{ color: 'var(--text-primary)', fontFamily: "'Nunito', Arial, sans-serif" }}>
     {saveError && <div role="alert" style={{ background: '#fee2e2', color: '#991b1b', padding: '12px 16px', borderRadius: 12, marginBottom: 16, fontWeight: 700 }}>Progress sync: {saveError}</div>}
     <header className="gm-header">
       <div className="gm-topline">

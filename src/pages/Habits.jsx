@@ -120,7 +120,7 @@ export default function Habits({ session }) {
 
       {habits.length === 0 && (
         <div style={{ ...card, textAlign: 'center', padding: '4rem 2rem' }}>
-          <p style={{ ...fredoka, fontSize: 18, color: '#B0AEDE' }}>Add a habit above to start tracking!</p>
+          <p style={{ ...fredoka, fontSize: 18, color: 'var(--text-subtle)' }}>Add a habit above to start tracking!</p>
         </div>
       )}
 
@@ -132,23 +132,23 @@ export default function Habits({ session }) {
                 <span style={{ ...purpleBubble(18), color: P, textShadow: 'none' }}>{h.name}</span>
               </div>
               <button onClick={() => removeHabit(h.id)} style={{
-                background: 'none', border: `2px solid #C5C3E8`, borderRadius: 8,
-                cursor: 'pointer', color: '#8885CC', ...fredoka, fontSize: 13, padding: '5px 12px',
+                background: 'none', border: `2px solid var(--border-strong)`, borderRadius: 8,
+                cursor: 'pointer', color: 'var(--text-muted)', ...fredoka, fontSize: 13, padding: '5px 12px',
               }}>Remove</button>
             </div>
 
             {/* Monthly heatmap */}
             <div style={{ paddingTop: 0 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                <span style={{ ...fredoka, fontSize: 13, color: '#8885CC' }}>{MONTHS[viewMonth]} {viewYear}</span>
+                <span style={{ ...fredoka, fontSize: 13, color: 'var(--text-muted)' }}>{MONTHS[viewMonth]} {viewYear}</span>
                 <div style={{ display: 'flex', gap: 6 }}>
                   <button onClick={prevMonth} style={{
-                    background: 'none', border: `2px solid #C5C3E8`, borderRadius: 6,
-                    cursor: 'pointer', color: '#8885CC', ...fredoka, fontSize: 12, padding: '2px 8px',
+                    background: 'none', border: `2px solid var(--border-strong)`, borderRadius: 6,
+                    cursor: 'pointer', color: 'var(--text-muted)', ...fredoka, fontSize: 12, padding: '2px 8px',
                   }}>‹</button>
                   <button onClick={nextMonth} style={{
-                    background: 'none', border: `2px solid #C5C3E8`, borderRadius: 6,
-                    cursor: 'pointer', color: '#8885CC', ...fredoka, fontSize: 12, padding: '2px 8px',
+                    background: 'none', border: `2px solid var(--border-strong)`, borderRadius: 6,
+                    cursor: 'pointer', color: 'var(--text-muted)', ...fredoka, fontSize: 12, padding: '2px 8px',
                   }}>›</button>
                 </div>
               </div>
@@ -167,14 +167,14 @@ export default function Habits({ session }) {
                       title={date}
                       style={{
                         width: '100%', paddingTop: '100%', borderRadius: 5, position: 'relative', cursor: 'pointer',
-                        background: done ? G : '#ECEEFE',
+                        background: done ? G : 'var(--border)',
                         border: isToday ? `2px solid ${P}` : '2px solid transparent',
                         boxSizing: 'border-box',
                       }}
                     >
                       <span style={{
                         position: 'absolute', top: 1, left: 2, fontSize: 8,
-                        ...fredoka, color: done ? '#fff' : '#B0AEDE',
+                        ...fredoka, color: done ? '#fff' : 'var(--text-subtle)',
                       }}>{dayNum}</span>
                     </div>
                   )

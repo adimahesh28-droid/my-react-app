@@ -31,12 +31,12 @@ export default function Login() {
 
   return (
     <div style={{
-      minHeight: '100vh', background: '#F8F7FF',
+      minHeight: '100vh', background: 'var(--page-bg)',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
     }}>
       <div style={{
-        background: '#fff', borderRadius: 24, padding: '2.5rem 2rem',
-        border: '2px solid #ECEEFE', boxShadow: '6px 6px 0 #ECEEFE',
+        background: 'var(--surface)', borderRadius: 24, padding: '2.5rem 2rem',
+        border: '2px solid var(--border)', boxShadow: '6px 6px 0 var(--card-shadow)',
         width: '100%', maxWidth: 400,
       }}>
         {/* Logo */}
@@ -50,7 +50,7 @@ export default function Login() {
           }}>
             My Planner
           </div>
-          <p style={{ marginTop: 14, color: '#8885CC', ...fredoka, fontSize: 16 }}>
+          <p style={{ marginTop: 14, color: 'var(--text-muted)', ...fredoka, fontSize: 16 }}>
             {mode === 'login' ? 'Welcome back!' : 'Create your account'}
           </p>
         </div>
@@ -63,7 +63,7 @@ export default function Login() {
               placeholder="you@example.com"
               style={{
                 width: '100%', padding: '11px 14px', borderRadius: 12, fontSize: 15,
-                border: '2.5px solid #ECEEFE', background: '#F8F7FF', color: '#2D2B6B',
+                border: '2.5px solid var(--border)', background: 'var(--input-bg)', color: 'var(--text-primary)',
                 outline: 'none', fontFamily: "'Nunito', sans-serif", fontWeight: 600,
               }}
             />
@@ -76,7 +76,7 @@ export default function Login() {
               placeholder="••••••••"
               style={{
                 width: '100%', padding: '11px 14px', borderRadius: 12, fontSize: 15,
-                border: '2.5px solid #ECEEFE', background: '#F8F7FF', color: '#2D2B6B',
+                border: '2.5px solid var(--border)', background: 'var(--input-bg)', color: 'var(--text-primary)',
                 outline: 'none', fontFamily: "'Nunito', sans-serif", fontWeight: 600,
               }}
             />
@@ -98,7 +98,7 @@ export default function Login() {
 
           <button type="submit" disabled={loading} style={{
             width: '100%', padding: '13px', borderRadius: 14,
-            background: loading ? '#8885CC' : P, color: '#fff',
+            background: loading ? 'var(--text-muted)' : P, color: '#fff',
             border: '2.5px solid #1A1560', cursor: loading ? 'not-allowed' : 'pointer',
             ...fredoka, fontSize: 18, letterSpacing: '.5px',
             boxShadow: '4px 4px 0 #1A1560', marginTop: 4,
@@ -108,7 +108,7 @@ export default function Login() {
         </form>
 
         <div style={{ textAlign: 'center', marginTop: 20 }}>
-          <span style={{ color: '#8885CC', fontSize: 14, fontWeight: 700 }}>
+          <span style={{ color: 'var(--text-muted)', fontSize: 14, fontWeight: 700 }}>
             {mode === 'login' ? "Don't have an account? " : 'Already have an account? '}
           </span>
           <button onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setError(''); setSuccess('') }}
