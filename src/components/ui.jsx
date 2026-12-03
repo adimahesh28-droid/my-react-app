@@ -1,3 +1,6 @@
+import { useId, useState } from 'react'
+import taskCompleteFace from '../assets/moods/tasks-complete.png'
+
 // ── Palette ───────────────────────────────────────────────
 export const P  = '#4B47B0'
 export const PL = '#6B67D4'
@@ -33,7 +36,6 @@ export const card = {
   padding: '1.4rem 1.6rem',
   boxShadow: `4px 4px 0 ${PS}`,
 }
-
 export function describeError(error) {
   if (!error) return 'Unknown error'
   const parts = [error.message]
@@ -47,6 +49,7 @@ export function describeError(error) {
 
 // ── Mood Ring ─────────────────────────────────────────────
 export function Ring({ pct, size = 110, stroke = 9 }) {
+  const faceClipId = useId().replace(/:/g, '')
   const r = (size - stroke) / 2
   const circ = 2 * Math.PI * r
   const dash = (pct / 100) * circ
@@ -72,18 +75,24 @@ export function Ring({ pct, size = 110, stroke = 9 }) {
       <circle cx={cx} cy={cy} r={r} fill="none" stroke={ringColor} strokeWidth={stroke}
         strokeDasharray={`${dash} ${circ}`} strokeLinecap="round"
         transform={`rotate(-90 ${cx} ${cy})`} style={{ transition: 'stroke-dasharray .6s ease, stroke .4s ease' }} />
-      <circle cx={cx} cy={cy} r={fr} fill={ringBg} style={{ transition: 'fill .4s ease' }} />
-      <circle cx={cx-eyeOff} cy={eyeY} r={eyeR} fill={faceColor} />
-      <circle cx={cx+eyeOff} cy={eyeY} r={eyeR} fill={faceColor} />
-      {mood === 'sad' && <>
-        <path d={`M ${cx-eyeOff-5} ${eyeY-8} Q ${cx-eyeOff} ${eyeY-12} ${cx-eyeOff+5} ${eyeY-8}`} stroke={faceColor} strokeWidth="2" fill="none" strokeLinecap="round" />
-        <path d={`M ${cx+eyeOff-5} ${eyeY-8} Q ${cx+eyeOff} ${eyeY-12} ${cx+eyeOff+5} ${eyeY-8}`} stroke={faceColor} strokeWidth="2" fill="none" strokeLinecap="round" />
+      {mood === 'happy' ? <>
+        <defs>
+          <clipPath id={faceClipId}>
+            <circle cx={cx} cy={cy} r={fr} />
+          </clipPath>
+        </defs>
+        <image href={taskCompleteFace} x={cx-fr} y={cy-fr} width={fr*2} height={fr*2}
+          preserveAspectRatio="xMidYMid slice" clipPath={`url(#${faceClipId})`} />
+      </> : <>
+        <circle cx={cx} cy={cy} r={fr} fill={ringBg} style={{ transition: 'fill .4s ease' }} />
+        <circle cx={cx-eyeOff} cy={eyeY} r={eyeR} fill={faceColor} />
+        <circle cx={cx+eyeOff} cy={eyeY} r={eyeR} fill={faceColor} />
+        {mood === 'sad' && <>
+          <path d={`M ${cx-eyeOff-5} ${eyeY-8} Q ${cx-eyeOff} ${eyeY-12} ${cx-eyeOff+5} ${eyeY-8}`} stroke={faceColor} strokeWidth="2" fill="none" strokeLinecap="round" />
+          <path d={`M ${cx+eyeOff-5} ${eyeY-8} Q ${cx+eyeOff} ${eyeY-12} ${cx+eyeOff+5} ${eyeY-8}`} stroke={faceColor} strokeWidth="2" fill="none" strokeLinecap="round" />
+        </>}
+        <path d={mouthPath} stroke={faceColor} strokeWidth="2.5" fill="none" strokeLinecap="round" />
       </>}
-      {mood === 'happy' && <>
-        <circle cx={cx-eyeOff} cy={eyeY} r={eyeR+1.5} fill="none" stroke={faceColor} strokeWidth="1.5" opacity=".5" />
-        <circle cx={cx+eyeOff} cy={eyeY} r={eyeR+1.5} fill="none" stroke={faceColor} strokeWidth="1.5" opacity=".5" />
-      </>}
-      <path d={mouthPath} stroke={faceColor} strokeWidth="2.5" fill="none" strokeLinecap="round" />
       <text x={cx} y={size+16} textAnchor="middle" fontSize="14" fontWeight="700" fill={ringColor}
         style={{ fontFamily: "'Fredoka One',cursive", transition: 'fill .4s' }}>{Math.round(pct)}%</text>
     </svg>
@@ -203,5 +212,3 @@ export function TaskInput({ onAdd, placeholder, showDifficulty = false }) {
     </div>
   )
 }
-
-import { useState } from 'react'
