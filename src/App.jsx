@@ -8,6 +8,7 @@ import Habits from './pages/Habits'
 import GatePrep from './pages/GatePrep'
 import CatPrep from './pages/CatPrep'
 import GateMountain from './pages/GateMountain'
+import CustomPrep from './pages/CustomPrep'
 import Layout from './components/Layout'
 
 export default function App() {
@@ -47,6 +48,8 @@ export default function App() {
         <Route path="/habits" element={<Habits session={session} />} />
         <Route path="/gate-prep" element={<GatePrep session={session} />} />
         <Route path="/cat-prep" element={<CatPrep session={session} />} />
+        <Route path="/custom-prep" element={<CustomPrep session={session} />} />
+        <Route path="/custom-prep/:examId" element={<CustomPrep session={session} />} />
         <Route path="/gate-mountain" element={<GateMountain session={session} />} />
         <Route path="/dsa-prep" element={<Navigate to="/gate-mountain" replace />} />
         <Route path="*" element={<Navigate to="/dashboard" replace />} />

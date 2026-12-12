@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { loadUserProgress } from '../lib/userProgress'
 
 const P = 'var(--purple)'
 const WH = 'var(--surface)'
@@ -17,7 +18,19 @@ export default function Layout({ children, session }) {
     catch { return 'light' }
   })
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [prepOpen, setPrepOpen] = useState(false)
+  const [customExams, setCustomExams] = useState([])
   const settingsRef = useRef(null)
+  const prepRef = useRef(null)
+
+  useEffect(() => {
+    const refresh = () => loadUserProgress(session.user.id, 'custom_exam_preps')
+      .then(data => setCustomExams(Array.isArray(data.exams) ? data.exams : []))
+      .catch(() => setCustomExams([]))
+    refresh()
+    window.addEventListener('custom-preps-updated', refresh)
+    return () => window.removeEventListener('custom-preps-updated', refresh)
+  }, [session.user.id])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -33,11 +46,21 @@ export default function Layout({ children, session }) {
     return () => document.removeEventListener('mousedown', closeOnOutsideClick)
   }, [settingsOpen])
 
+  useEffect(() => {
+    if (!prepOpen) return undefined
+    function close(event) {
+      if (!prepRef.current?.contains(event.target)) setPrepOpen(false)
+    }
+    document.addEventListener('mousedown', close)
+    return () => document.removeEventListener('mousedown', close)
+  }, [prepOpen])
+
   async function handleLogout() {
     await supabase.auth.signOut()
   }
 
   const username = session?.user?.email?.split('@')[0] || 'User'
+  const isPrepRoute = ['/gate-prep', '/cat-prep', '/custom-prep'].some(path => location.pathname.startsWith(path))
 
   const navBtn = (path) => ({
     padding: '9px 20px',
@@ -58,17 +81,27 @@ export default function Layout({ children, session }) {
       {/* Navbar */}
       <div className="planner-navbar" style={{ background: WH, borderBottom: `3px solid ${PS}`, padding: '0 2rem', boxShadow: `0 4px 0 ${PS}` }}>
         <div className="planner-navbar-inner" style={{ maxWidth: 1100, margin: '0 auto', display: 'flex', alignItems: 'center', gap: 6, height: 64 }}>
-          <span className="planner-logo" style={{ ...fredoka, fontSize: 26, marginRight: 28, color: P,
+          <span className="planner-logo" style={{ ...fredoka, display: 'inline-block', fontSize: 24, lineHeight: '.92', marginRight: 28, color: P,
             textShadow: '2px 2px 0 #1A1560, -1px -1px 0 #1A1560, 1px -1px 0 #1A1560, -1px 1px 0 #1A1560' }}>
-            My Planner
+            My<br />Planner
           </span>
 
           <nav className="planner-nav-links" aria-label="Main navigation">
             <button onClick={() => navigate('/dashboard')} style={navBtn('/dashboard')}>Dashboard</button>
             <button onClick={() => navigate('/calendar')} style={navBtn('/calendar')}>Calendar</button>
             <button onClick={() => navigate('/habits')} style={navBtn('/habits')}>Habits</button>
-            <button onClick={() => navigate('/gate-prep')} style={navBtn('/gate-prep')}>GATE Prep 🎯</button>
-            <button onClick={() => navigate('/cat-prep')} style={navBtn('/cat-prep')}>CAT Prep 🎯</button>
+            <div className="planner-prep-menu" ref={prepRef}>
+              <button className="planner-prep-trigger" type="button" aria-haspopup="menu" aria-expanded={prepOpen} onClick={() => setPrepOpen(open => !open)} style={{ ...navBtn(isPrepRoute ? location.pathname : ''), background: isPrepRoute ? P : 'transparent', color: isPrepRoute ? WHITE : P }}>
+                Prep Sections <span aria-hidden="true">⌄</span>
+              </button>
+              {prepOpen && <div className="planner-prep-dropdown" role="menu" aria-label="Prep Sections">
+                <button role="menuitem" onClick={() => { navigate('/gate-prep'); setPrepOpen(false) }}>GATE Prep 🎯</button>
+                <button role="menuitem" onClick={() => { navigate('/cat-prep'); setPrepOpen(false) }}>CAT Prep 🎯</button>
+                {customExams.map(exam => <button role="menuitem" key={exam.id} onClick={() => { navigate(`/custom-prep/${exam.id}`); setPrepOpen(false) }}>{exam.name} 🎯</button>)}
+                <div className="planner-prep-divider" />
+                <button role="menuitem" onClick={() => { navigate('/custom-prep'); setPrepOpen(false) }}>＋ Create / manage prep</button>
+              </div>}
+            </div>
             <button onClick={() => navigate('/gate-mountain')} style={navBtn('/gate-mountain')}>GATE Mountain 🏔️</button>
           </nav>
 
