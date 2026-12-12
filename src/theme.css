@@ -84,7 +84,7 @@ body {
 .planner-logo { margin-right: 10px !important; }
 .planner-nav-links { display: flex; flex: 1 1 auto; min-width: 0; align-items: center; gap: 8px; }
 .planner-nav-links > button,
-.planner-nav-links .planner-prep-trigger { padding: 10px 13px !important; font-size: 14px !important; white-space: nowrap; }
+.planner-nav-links .planner-prep-trigger { padding: 10px 13px !important; font-size: 16px !important; white-space: nowrap; }
 .planner-navbar-inner > div[style*='flex: 1'] { display: none; }
 
 .custom-prep-page {
