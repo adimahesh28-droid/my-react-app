@@ -161,10 +161,10 @@ export default function Dashboard({ session }) {
   if (loading) return <div style={{ ...fredoka, fontSize: 20, color: P, padding: '3rem', textAlign: 'center' }}>Loading your day...</div>
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <div className="dashboard-page" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       {loadError && <div role="alert" style={{ background: '#fee2e2', color: '#991b1b', padding: '12px 16px', borderRadius: 12, fontWeight: 700 }}>Could not load planner data: {loadError}</div>}
       {/* Stat row */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 1fr 1fr', gap: 14 }}>
+      <div className="dashboard-stat-grid" style={{ display: 'grid', gridTemplateColumns: '1.1fr 1fr 1fr', gap: 14 }}>
         {/* Date */}
         <div style={{ background: `linear-gradient(135deg,#6B67D4,#4B47B0)`, borderRadius: 16, padding: '1.25rem 1.5rem', border: '3px solid #1A1560', boxShadow: '5px 5px 0 #1A1560' }}>
           <div style={{ ...fredoka, fontSize: 13, color: 'rgba(255,255,255,.75)', textTransform: 'uppercase', letterSpacing: 2, marginBottom: 6 }}>{DAYS[now.getDay()]}</div>

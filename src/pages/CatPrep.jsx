@@ -312,7 +312,7 @@ export default function CatPrep({ session }) {
       </div>
 
       {/* Subject tabs */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 14 }}>
+      <div className="cat-prep-subject-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 14 }}>
         {['VARC', 'DILR', 'QA'].map(sk => {
           const prog     = progressMap[sk]
           const sc       = CAT_SYLLABUS[sk]

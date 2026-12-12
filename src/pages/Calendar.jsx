@@ -82,9 +82,9 @@ export default function Calendar({ session }) {
   }
 
   return (
-    <div style={{ display: 'flex', gap: 20 }}>
+    <div className="calendar-layout" style={{ display: 'flex', gap: 20 }}>
       {/* Calendar grid */}
-      <div style={{ flex: '0 0 380px' }}>
+      <div className="calendar-month-column" style={{ flex: '0 0 380px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
           <button style={navBtn} onClick={() => setCalMonth(p => { const d = new Date(p.y, p.m - 1); return { y: d.getFullYear(), m: d.getMonth() } })}>‹</button>
           <span style={{ ...fredoka, fontSize: 18, color: P }}>{MONTHS[calMonth.m]} {calMonth.y}</span>
@@ -120,7 +120,7 @@ export default function Calendar({ session }) {
       </div>
 
       {/* Day panel */}
-      <div style={{ flex: 1 }}>
+      <div className="calendar-day-column" style={{ flex: 1, minWidth: 0 }}>
         {!selectedDay ? (
           <div style={{ ...card, textAlign: 'center', padding: '4rem 2rem' }}>
             <div style={{ ...fredoka, fontSize: 18, color: 'var(--text-subtle)' }}>← Pick a day to view tasks</div>

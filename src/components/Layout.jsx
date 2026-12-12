@@ -63,17 +63,19 @@ export default function Layout({ children, session }) {
             My Planner
           </span>
 
-          <button onClick={() => navigate('/dashboard')} style={navBtn('/dashboard')}>Dashboard</button>
-          <button onClick={() => navigate('/calendar')} style={navBtn('/calendar')}>Calendar</button>
-          <button onClick={() => navigate('/habits')} style={navBtn('/habits')}>Habits</button>
-          <button onClick={() => navigate('/gate-prep')} style={navBtn('/gate-prep')}>GATE Prep 🎯</button>
-          <button onClick={() => navigate('/cat-prep')} style={navBtn('/cat-prep')}>CAT Prep 🎯</button>
-          <button onClick={() => navigate('/gate-mountain')} style={navBtn('/gate-mountain')}>GATE Mountain 🏔️</button>
+          <nav className="planner-nav-links" aria-label="Main navigation">
+            <button onClick={() => navigate('/dashboard')} style={navBtn('/dashboard')}>Dashboard</button>
+            <button onClick={() => navigate('/calendar')} style={navBtn('/calendar')}>Calendar</button>
+            <button onClick={() => navigate('/habits')} style={navBtn('/habits')}>Habits</button>
+            <button onClick={() => navigate('/gate-prep')} style={navBtn('/gate-prep')}>GATE Prep 🎯</button>
+            <button onClick={() => navigate('/cat-prep')} style={navBtn('/cat-prep')}>CAT Prep 🎯</button>
+            <button onClick={() => navigate('/gate-mountain')} style={navBtn('/gate-mountain')}>GATE Mountain 🏔️</button>
+          </nav>
 
           {/* Spacer */}
           <div style={{ flex: 1 }} />
 
-          {/* User + logout */}
+          {/* User and settings */}
           <span className="planner-user-name" style={{ ...fredoka, fontSize: 15, color: 'var(--text-muted)', marginRight: 8 }}>
             Hey, {username}!
           </span>

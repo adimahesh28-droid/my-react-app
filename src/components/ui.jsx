@@ -177,7 +177,7 @@ export function TaskInput({ onAdd, placeholder, showDifficulty = false }) {
   }
   return (
     <div>
-      <form onSubmit={submit} style={{ display: 'flex', gap: 10 }}>
+      <form className="task-input-form" onSubmit={submit} style={{ display: 'flex', gap: 10 }}>
         <input value={val} onChange={e => { setVal(e.target.value); setError('') }}
           placeholder={placeholder} disabled={submitting}
           style={{
