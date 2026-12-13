@@ -102,17 +102,18 @@ export function Ring({ pct, size = 110, stroke = 9 }) {
 }
 
 // ── Checkbox ──────────────────────────────────────────────
-export function Checkbox({ done, onToggle }) {
+export function Checkbox({ done, onToggle, className = '' }) {
   return (
-    <div onClick={onToggle} style={{
+    <button type="button" className={className} onClick={onToggle} aria-pressed={done} style={{
       width: 24, height: 24, borderRadius: 8, flexShrink: 0, cursor: 'pointer',
+      padding: 0,
       border: `3px solid ${done ? P : 'var(--border-strong)'}`,
       background: done ? P : WH,
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       transition: 'all .15s', boxShadow: done ? '2px 2px 0 #1A1560' : '2px 2px 0 var(--border-strong)',
     }}>
       {done && <svg width="12" height="10" viewBox="0 0 12 10"><path d="M1 5l3.5 3.5 6.5-7" stroke="#fff" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>}
-    </div>
+    </button>
   )
 }
 

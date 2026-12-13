@@ -206,7 +206,7 @@ export default function Dashboard({ session }) {
                 {habits.map(h => {
                   const checked = habitLogs[h.id]
                   return (
-                    <button key={h.id} onClick={() => toggleHabit(h.id)} style={{
+                    <button className="dashboard-habit-button" key={h.id} onClick={() => toggleHabit(h.id)} style={{
                       padding: '9px 20px', borderRadius: 24, cursor: 'pointer',
                       background: checked ? GS : BG, color: checked ? G : P,
                       border: `2px solid ${checked ? G : 'var(--border-strong)'}`,
@@ -243,10 +243,10 @@ export default function Dashboard({ session }) {
             const task = parseTaskDifficulty(t.text)
             return (
               <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 0', borderBottom: '2px dashed var(--border)' }}>
-                <Checkbox done={t.done} onToggle={() => toggleTask(t.id, t.done)} />
+                <Checkbox className="dashboard-task-checkbox" done={t.done} onToggle={() => toggleTask(t.id, t.done)} />
                 <TaskDifficultyIcon difficulty={task.difficulty} />
                 <span style={{ flex: 1, fontFamily: "'Nunito',sans-serif", fontWeight: 700, fontSize: 16, textDecoration: t.done ? 'line-through' : 'none', color: t.done ? 'var(--text-subtle)' : 'var(--text-primary)', transition: 'all .15s' }}>{task.text}</span>
-                <button onClick={() => deleteTask(t.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-subtle)', fontSize: 20, padding: '2px 8px', fontWeight: 700 }}>×</button>
+                <button className="dashboard-task-delete" onClick={() => deleteTask(t.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-subtle)', fontSize: 20, padding: '2px 8px', fontWeight: 700 }}>×</button>
               </div>
             )
           })}

@@ -86,6 +86,14 @@ body {
 .planner-nav-links > button,
 .planner-nav-links .planner-prep-trigger { padding: 10px 13px !important; font-size: 16px !important; white-space: nowrap; }
 .planner-navbar-inner > div[style*='flex: 1'] { display: none; }
+.planner-nav-links > button,
+.planner-nav-links .planner-prep-trigger { transition: transform .16s ease, filter .16s ease, box-shadow .16s ease !important; }
+.planner-nav-links > button:hover,
+.planner-nav-links .planner-prep-trigger:hover { transform: translateY(-2px); filter: brightness(1.08); }
+.planner-nav-links > button:active,
+.planner-nav-links .planner-prep-trigger:active { transform: translateY(0) scale(.97); }
+.planner-nav-links > button:focus-visible,
+.planner-nav-links .planner-prep-trigger:focus-visible { outline: 3px solid var(--purple-light); outline-offset: 2px; }
 
 .custom-prep-page {
   display: flex;
@@ -209,6 +217,21 @@ body {
 .custom-prep-sections section:nth-child(3n + 1) h3 { color: #6b67d4; }
 .custom-prep-sections section:nth-child(3n + 2) h3 { color: #d97706; }
 .custom-prep-sections section:nth-child(3n) h3 { color: #0f766e; }
+
+.habit-heatmap-day,
+.habit-month-button,
+.habit-remove-button {
+  transition: transform .15s ease, filter .15s ease, box-shadow .15s ease;
+}
+.habit-heatmap-day:hover,
+.habit-month-button:hover,
+.habit-remove-button:hover { transform: translateY(-2px); filter: brightness(1.08); box-shadow: 2px 3px 0 var(--border-strong); }
+.habit-heatmap-day:active,
+.habit-month-button:active,
+.habit-remove-button:active { transform: translateY(0) scale(.97); }
+.habit-heatmap-day:focus-visible,
+.habit-month-button:focus-visible,
+.habit-remove-button:focus-visible { outline: 3px solid var(--purple-light); outline-offset: 2px; }
 .custom-prep-tracker { display: grid; gap: 14px; }
 .custom-prep-tracker-section { padding: 18px; border: 2px solid var(--border); border-radius: 16px; background: var(--surface); box-shadow: 4px 4px 0 var(--card-shadow); }
 .custom-prep-tracker-section:nth-child(3n + 1) { border-top: 5px solid #6b67d4; }

@@ -131,7 +131,7 @@ export default function Habits({ session }) {
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                 <span style={{ ...purpleBubble(18), color: P, textShadow: 'none' }}>{h.name}</span>
               </div>
-              <button onClick={() => removeHabit(h.id)} style={{
+              <button className="habit-remove-button" onClick={() => removeHabit(h.id)} style={{
                 background: 'none', border: `2px solid var(--border-strong)`, borderRadius: 8,
                 cursor: 'pointer', color: 'var(--text-muted)', ...fredoka, fontSize: 13, padding: '5px 12px',
               }}>Remove</button>
@@ -142,11 +142,11 @@ export default function Habits({ session }) {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
                 <span style={{ ...fredoka, fontSize: 13, color: 'var(--text-muted)' }}>{MONTHS[viewMonth]} {viewYear}</span>
                 <div style={{ display: 'flex', gap: 6 }}>
-                  <button onClick={prevMonth} style={{
+                  <button className="habit-month-button" onClick={prevMonth} style={{
                     background: 'none', border: `2px solid var(--border-strong)`, borderRadius: 6,
                     cursor: 'pointer', color: 'var(--text-muted)', ...fredoka, fontSize: 12, padding: '2px 8px',
                   }}>‹</button>
-                  <button onClick={nextMonth} style={{
+                  <button className="habit-month-button" onClick={nextMonth} style={{
                     background: 'none', border: `2px solid var(--border-strong)`, borderRadius: 6,
                     cursor: 'pointer', color: 'var(--text-muted)', ...fredoka, fontSize: 12, padding: '2px 8px',
                   }}>›</button>
@@ -161,22 +161,25 @@ export default function Habits({ session }) {
                   const isToday = date === today
                   const dayNum  = new Date(date).getDate()
                   return (
-                    <div
+                    <button
+                      className={`habit-heatmap-day${done ? ' is-done' : ''}${isToday ? ' is-today' : ''}`}
                       key={date}
                       onClick={() => toggleHabit(h.id, date)}
                       title={date}
+                      aria-label={`${date}${done ? ', completed' : ', not completed'}`}
                       style={{
                         width: '100%', paddingTop: '100%', borderRadius: 5, position: 'relative', cursor: 'pointer',
                         background: done ? G : 'var(--border)',
                         border: isToday ? `2px solid ${P}` : '2px solid transparent',
                         boxSizing: 'border-box',
+                        appearance: 'none',
                       }}
                     >
                       <span style={{
                         position: 'absolute', top: 1, left: 2, fontSize: 8,
                         ...fredoka, color: done ? '#fff' : 'var(--text-subtle)',
                       }}>{dayNum}</span>
-                    </div>
+                    </button>
                   )
                 })}
               </div>

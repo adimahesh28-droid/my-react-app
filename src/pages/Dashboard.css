@@ -110,6 +110,42 @@
   font-size: 12px;
 }
 
+.dashboard-habit-button,
+.dashboard-task-checkbox,
+.dashboard-task-delete,
+.dashboard-page .task-input-form button {
+  transition: transform .16s ease, filter .16s ease, box-shadow .16s ease;
+}
+
+.dashboard-habit-button:hover,
+.dashboard-task-checkbox:hover,
+.dashboard-task-delete:hover,
+.dashboard-page .task-input-form button:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+.dashboard-habit-button:hover,
+.dashboard-page .task-input-form button:hover {
+  box-shadow: 3px 4px 0 var(--border-strong) !important;
+}
+
+.dashboard-task-checkbox:hover {
+  box-shadow: 3px 4px 0 var(--border-strong) !important;
+}
+
+.dashboard-task-delete:hover {
+  color: #dc2626 !important;
+}
+
+.dashboard-habit-button:focus-visible,
+.dashboard-task-checkbox:focus-visible,
+.dashboard-task-delete:focus-visible,
+.dashboard-page .task-input-form button:focus-visible {
+  outline: 3px solid var(--purple-light);
+  outline-offset: 3px;
+}
+
 @media (max-width: 760px) {
   .dashboard-habits-layout {
     grid-template-columns: minmax(0, 1fr);
