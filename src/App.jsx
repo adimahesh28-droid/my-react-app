@@ -10,6 +10,8 @@ import CatPrep from './pages/CatPrep'
 import GateMountain from './pages/GateMountain'
 import CustomPrep from './pages/CustomPrep'
 import Layout from './components/Layout'
+import { TaskTimerProvider } from './components/TaskTimers'
+import './components/TaskTimers.css'
 
 export default function App() {
   const [session, setSession] = useState(undefined) // undefined = loading
@@ -40,6 +42,7 @@ export default function App() {
 
   // Logged in → show app with nav
   return (
+    <TaskTimerProvider key={session.user.id} userId={session.user.id}>
     <Layout session={session}>
       <Routes>
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
@@ -55,5 +58,6 @@ export default function App() {
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
     </Layout>
+    </TaskTimerProvider>
   )
 }

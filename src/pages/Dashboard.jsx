@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
+import { useTaskTimers } from '../components/TaskTimers'
+import { saveTaskDone } from '../lib/taskActions'
 import { Ring, Checkbox, TaskInput, TaskDifficultyIcon, parseTaskDifficulty, card, yellowBubble, purpleBubble, fredoka, describeError, P, Y, AM, GS, G, BG, PS, WH } from '../components/ui'
 import flowStateImage from '../assets/moods/flow-state.png'
 import peakDayImage from '../assets/moods/peak-day.png'
@@ -34,6 +36,7 @@ function computeStreak(tasksByDate) {
 }
 
 export default function Dashboard({ session }) {
+  const timers = useTaskTimers()
   const userId = session.user.id
   const today  = todayStr()
   const now    = new Date()
@@ -49,6 +52,19 @@ export default function Dashboard({ session }) {
   useEffect(() => {
     loadAll()
   }, [])
+
+  useEffect(() => {
+    function onTaskUpdated({ detail: task }) {
+      if (task.user_id !== userId) return
+      setTodayTasks(prev => prev.map(item => item.id === task.id ? task : item))
+      setTasksByDate(prev => ({
+        ...prev,
+        [task.task_date]: (prev[task.task_date] || []).map(item => item.id === task.id ? { ...item, done: task.done } : item),
+      }))
+    }
+    window.addEventListener('planner-task-updated', onTaskUpdated)
+    return () => window.removeEventListener('planner-task-updated', onTaskUpdated)
+  }, [userId])
 
   async function loadAll() {
     setLoading(true)
@@ -121,11 +137,16 @@ export default function Dashboard({ session }) {
   }
 
   async function toggleTask(id, currentDone) {
-    await supabase.from('tasks').update({ done: !currentDone }).eq('id', id)
-    setTodayTasks(prev => prev.map(t => t.id === id ? { ...t, done: !currentDone } : t))
+    if (!currentDone) { await timers.complete(id); return }
+    try {
+      await saveTaskDone(userId, id, false)
+    } catch (error) {
+      setLoadError(describeError(error) || 'Could not update task.')
+    }
   }
 
   async function deleteTask(id) {
+    if (!(await timers.stop(id))) return
     await supabase.from('tasks').delete().eq('id', id)
     setTodayTasks(prev => prev.filter(t => t.id !== id))
   }
@@ -243,7 +264,7 @@ export default function Dashboard({ session }) {
             const task = parseTaskDifficulty(t.text)
             return (
               <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 0', borderBottom: '2px dashed var(--border)' }}>
-                <Checkbox className="dashboard-task-checkbox" done={t.done} onToggle={() => toggleTask(t.id, t.done)} />
+                <Checkbox className="dashboard-task-checkbox" done={t.done} disabled={timers.busy} onToggle={() => toggleTask(t.id, t.done)} />
                 <TaskDifficultyIcon difficulty={task.difficulty} />
                 <span style={{ flex: 1, fontFamily: "'Nunito',sans-serif", fontWeight: 700, fontSize: 16, textDecoration: t.done ? 'line-through' : 'none', color: t.done ? 'var(--text-subtle)' : 'var(--text-primary)', transition: 'all .15s' }}>{task.text}</span>
                 <button className="dashboard-task-delete" onClick={() => deleteTask(t.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-subtle)', fontSize: 20, padding: '2px 8px', fontWeight: 700 }}>×</button>

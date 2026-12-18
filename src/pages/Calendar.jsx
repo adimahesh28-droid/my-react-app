@@ -1,4 +1,8 @@
 import { useState, useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { TaskTimerControl, useTaskTimers } from '../components/TaskTimers'
+import { saveTaskDone } from '../lib/taskActions'
+import TimeAnalytics from '../components/TimeAnalytics'
 import { supabase } from '../lib/supabase'
 import { Checkbox, TaskInput, TaskDifficultyIcon, parseTaskDifficulty, card, yellowBubble, purpleBubble, fredoka, P, PS, G, Y, WH, WHITE } from '../components/ui'
 
@@ -11,6 +15,9 @@ function toDateStr(y, m, d) {
 
 export default function Calendar({ session }) {
   const userId = session.user.id
+  const timers = useTaskTimers()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const requestedTask = searchParams.get('task')
   const todayDate = new Date()
   const todayStr = toDateStr(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate())
 
@@ -18,8 +25,35 @@ export default function Calendar({ session }) {
   const [selectedDay,  setSelectedDay]  = useState(null)
   const [taskMap,      setTaskMap]      = useState({}) // date → tasks[]
   const [loading,      setLoading]      = useState(true)
+  const [actionError, setActionError] = useState('')
+
+  useEffect(() => {
+    function onTaskUpdated({ detail: task }) {
+      if (task.user_id !== userId) return
+      setTaskMap(prev => ({
+        ...prev,
+        [task.task_date]: (prev[task.task_date] || []).map(item => item.id === task.id ? task : item),
+      }))
+    }
+    window.addEventListener('planner-task-updated', onTaskUpdated)
+    return () => window.removeEventListener('planner-task-updated', onTaskUpdated)
+  }, [userId])
 
   useEffect(() => { loadMonthTasks() }, [calMonth])
+
+  useEffect(() => {
+    if (!requestedTask) return
+    let cancelled = false
+    supabase.from('tasks').select('task_date').eq('id', requestedTask).eq('user_id', userId).maybeSingle()
+      .then(({ data }) => {
+        if (cancelled || !data?.task_date) return
+        const [year, month, day] = data.task_date.split('-').map(Number)
+        setCalMonth({ y: year, m: month - 1 })
+        setSelectedDay(day)
+        setSearchParams({}, { replace: true })
+      })
+    return () => { cancelled = true }
+  }, [requestedTask, userId, setSearchParams])
 
   async function loadMonthTasks() {
     setLoading(true)
@@ -59,14 +93,17 @@ export default function Calendar({ session }) {
   }
 
   async function toggleTask(id, currentDone) {
-    await supabase.from('tasks').update({ done: !currentDone }).eq('id', id)
-    setTaskMap(prev => ({
-      ...prev,
-      [selKey]: prev[selKey].map(t => t.id === id ? { ...t, done: !currentDone } : t)
-    }))
+    setActionError('')
+    if (!currentDone) { await timers.complete(id); return }
+    try {
+      await saveTaskDone(userId, id, false)
+    } catch (error) {
+      setActionError(error.message || 'Could not update task.')
+    }
   }
 
   async function deleteTask(id) {
+    if (!(await timers.stop(id))) return
     await supabase.from('tasks').delete().eq('id', id)
     setTaskMap(prev => ({ ...prev, [selKey]: prev[selKey].filter(t => t.id !== id) }))
   }
@@ -82,6 +119,8 @@ export default function Calendar({ session }) {
   }
 
   return (
+    <div className="calendar-page">
+    {actionError && <p role="alert">{actionError}</p>}
     <div className="calendar-layout" style={{ display: 'flex', gap: 20 }}>
       {/* Calendar grid */}
       <div className="calendar-month-column" style={{ flex: '0 0 380px' }}>
@@ -135,10 +174,11 @@ export default function Calendar({ session }) {
               {selTasks.map(t => {
                 const task = parseTaskDifficulty(t.text)
                 return (
-                  <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '11px 0', borderBottom: '2px dashed var(--border)' }}>
-                    <Checkbox done={t.done} onToggle={() => toggleTask(t.id, t.done)} />
+                  <div className="calendar-task-row" key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '11px 0', borderBottom: '2px dashed var(--border)' }}>
+                    <Checkbox done={t.done} disabled={timers.busy} onToggle={() => toggleTask(t.id, t.done)} />
                     <TaskDifficultyIcon difficulty={task.difficulty} />
-                    <span style={{ flex: 1, fontFamily: "'Nunito',sans-serif", fontWeight: 700, fontSize: 15, textDecoration: t.done ? 'line-through' : 'none', color: t.done ? 'var(--text-subtle)' : 'var(--text-primary)' }}>{task.text}</span>
+                    <span className="task-label" style={{ flex: 1, fontFamily: "'Nunito',sans-serif", fontWeight: 700, fontSize: 15, textDecoration: t.done ? 'line-through' : 'none', color: t.done ? 'var(--text-subtle)' : 'var(--text-primary)' }}>{task.text}</span>
+                    <TaskTimerControl task={t} />
                     <button onClick={() => deleteTask(t.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-subtle)', fontSize: 20, fontWeight: 700 }}>×</button>
                   </div>
                 )
@@ -148,6 +188,8 @@ export default function Calendar({ session }) {
           </div>
         )}
       </div>
+    </div>
+    <TimeAnalytics date={selectedDay ? new Date(calMonth.y, calMonth.m, selectedDay) : new Date()} />
     </div>
   )
 }

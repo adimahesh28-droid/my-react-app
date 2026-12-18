@@ -102,9 +102,9 @@ export function Ring({ pct, size = 110, stroke = 9 }) {
 }
 
 // ── Checkbox ──────────────────────────────────────────────
-export function Checkbox({ done, onToggle, className = '' }) {
+export function Checkbox({ done, onToggle, className = '', disabled = false }) {
   return (
-    <button type="button" className={className} onClick={onToggle} aria-pressed={done} style={{
+    <button type="button" className={className} onClick={onToggle} disabled={disabled} aria-pressed={done} style={{
       width: 24, height: 24, borderRadius: 8, flexShrink: 0, cursor: 'pointer',
       padding: 0,
       border: `3px solid ${done ? P : 'var(--border-strong)'}`,
