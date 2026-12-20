@@ -1,0 +1,22 @@
+.task-entry { position: relative; flex: 1; min-width: 0; display: flex; }
+.task-entry > input { width: 100%; min-width: 0; }
+.task-suggestions {
+  position: absolute; top: calc(100% + 8px); left: 0; right: 0; z-index: 15;
+  padding: 6px; border: 2px solid var(--border-strong); border-radius: 15px;
+  background: var(--surface); box-shadow: 3px 4px 0 var(--card-shadow), 0 8px 20px #0002;
+  max-height: 290px; overflow-y: auto;
+}
+.task-suggestions-heading { padding: 7px 10px; color: var(--purple-light); font: 800 12px 'Nunito', sans-serif; }
+.task-suggestion {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 10px; border-radius: 9px; color: var(--text-primary);
+  font: 700 14px 'Nunito', sans-serif; cursor: pointer;
+}
+.task-suggestion:hover, .task-suggestion[aria-selected='true'] { background: var(--input-bg); }
+.task-suggestion span { overflow-wrap: anywhere; min-width: 0; }
+.task-suggestion small { flex-shrink: 0; border-radius: 7px; padding: 3px 7px; font: 900 10px 'Nunito', sans-serif; }
+@media (max-width: 700px) {
+  .task-input-form:has(.task-entry) { flex-wrap: wrap; }
+  .task-input-form > .task-entry { flex: 1 1 100%; }
+  .task-input-form .task-entry input { flex: 1 1 auto !important; }
+}

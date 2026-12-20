@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { useTaskTimers } from '../components/TaskTimers'
+import { CategoryChips, CategoryDot, useTaskCategories } from '../components/TaskCategories'
 import { saveTaskDone } from '../lib/taskActions'
 import { Ring, Checkbox, TaskInput, TaskDifficultyIcon, parseTaskDifficulty, card, yellowBubble, purpleBubble, fredoka, describeError, P, Y, AM, GS, G, BG, PS, WH } from '../components/ui'
 import flowStateImage from '../assets/moods/flow-state.png'
@@ -37,6 +38,8 @@ function computeStreak(tasksByDate) {
 
 export default function Dashboard({ session }) {
   const timers = useTaskTimers()
+  const taskCategories = useTaskCategories()
+  const [categoryFilter, setCategoryFilter] = useState('')
   const userId = session.user.id
   const today  = todayStr()
   const now    = new Date()
@@ -126,7 +129,7 @@ export default function Dashboard({ session }) {
   }
 
   // ── Task actions ──────────────────────────────────────
-  async function addTask(text) {
+  async function addTask(text, categoryId) {
     const { data, error } = await supabase
       .from('tasks')
       .insert({ user_id: userId, task_date: today, text, done: false })
@@ -134,6 +137,7 @@ export default function Dashboard({ session }) {
     if (error) throw error
     if (!data) throw new Error('The task was not returned after saving.')
     setTodayTasks(prev => [...prev, data])
+    if (categoryId) await taskCategories.assign(data.id, categoryId)
   }
 
   async function toggleTask(id, currentDone) {
@@ -258,13 +262,15 @@ export default function Dashboard({ session }) {
       {/* Tasks */}
       <div style={card}>
         <div style={{ ...yellowBubble(22), marginBottom: 16 }}>Today's Tasks</div>
+        <CategoryChips selected={categoryFilter} onSelect={setCategoryFilter} />
         {todayTasks.length === 0 && <p style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 600, color: 'var(--text-muted)', fontSize: 15, margin: '0 0 16px' }}>Nothing yet — add your first task!</p>}
         <div style={{ display: 'flex', flexDirection: 'column', marginBottom: 18 }}>
-          {todayTasks.map(t => {
+          {todayTasks.filter(t => !categoryFilter || taskCategories.categoryFor(t.id)?.id === categoryFilter).map(t => {
             const task = parseTaskDifficulty(t.text)
             return (
               <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 0', borderBottom: '2px dashed var(--border)' }}>
                 <Checkbox className="dashboard-task-checkbox" done={t.done} disabled={timers.busy} onToggle={() => toggleTask(t.id, t.done)} />
+                <CategoryDot taskId={t.id} />
                 <TaskDifficultyIcon difficulty={task.difficulty} />
                 <span style={{ flex: 1, fontFamily: "'Nunito',sans-serif", fontWeight: 700, fontSize: 16, textDecoration: t.done ? 'line-through' : 'none', color: t.done ? 'var(--text-subtle)' : 'var(--text-primary)', transition: 'all .15s' }}>{task.text}</span>
                 <button className="dashboard-task-delete" onClick={() => deleteTask(t.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-subtle)', fontSize: 20, padding: '2px 8px', fontWeight: 700 }}>×</button>
@@ -272,7 +278,7 @@ export default function Dashboard({ session }) {
             )
           })}
         </div>
-        <TaskInput onAdd={addTask} placeholder="Add a task for today…" showDifficulty />
+        <TaskInput onAdd={addTask} placeholder="Add a task for today…" showDifficulty categories={taskCategories.categories} categoriesReady={taskCategories.ready} defaultCategory={categoryFilter} suggestionUserId={userId} categoryFor={taskCategories.categoryFor} />
       </div>
     </div>
   )

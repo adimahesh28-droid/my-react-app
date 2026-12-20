@@ -11,6 +11,7 @@ import GateMountain from './pages/GateMountain'
 import CustomPrep from './pages/CustomPrep'
 import Layout from './components/Layout'
 import { TaskTimerProvider } from './components/TaskTimers'
+import { TaskCategoryProvider } from './components/TaskCategories'
 import './components/TaskTimers.css'
 
 export default function App() {
@@ -43,6 +44,7 @@ export default function App() {
   // Logged in → show app with nav
   return (
     <TaskTimerProvider key={session.user.id} userId={session.user.id}>
+    <TaskCategoryProvider userId={session.user.id}>
     <Layout session={session}>
       <Routes>
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
@@ -58,6 +60,7 @@ export default function App() {
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
     </Layout>
+    </TaskCategoryProvider>
     </TaskTimerProvider>
   )
 }

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { TaskTimerControl, useTaskTimers } from '../components/TaskTimers'
+import { CategoryDot, useTaskCategories } from '../components/TaskCategories'
 import { saveTaskDone } from '../lib/taskActions'
 import TimeAnalytics from '../components/TimeAnalytics'
 import { supabase } from '../lib/supabase'
@@ -16,6 +17,7 @@ function toDateStr(y, m, d) {
 export default function Calendar({ session }) {
   const userId = session.user.id
   const timers = useTaskTimers()
+  const taskCategories = useTaskCategories()
   const [searchParams, setSearchParams] = useSearchParams()
   const requestedTask = searchParams.get('task')
   const todayDate = new Date()
@@ -81,7 +83,7 @@ export default function Calendar({ session }) {
   const selKey   = selectedDay ? toDateStr(calMonth.y, calMonth.m, selectedDay) : null
   const selTasks = selKey ? (taskMap[selKey] || []) : []
 
-  async function addTask(text) {
+  async function addTask(text, categoryId) {
     if (!selKey) return
     const { data, error } = await supabase
       .from('tasks')
@@ -90,6 +92,7 @@ export default function Calendar({ session }) {
     if (error) throw error
     if (!data) throw new Error('The task was not returned after saving.')
     setTaskMap(prev => ({ ...prev, [selKey]: [...(prev[selKey] || []), data] }))
+    if (categoryId) await taskCategories.assign(data.id, categoryId)
   }
 
   async function toggleTask(id, currentDone) {
@@ -176,6 +179,7 @@ export default function Calendar({ session }) {
                 return (
                   <div className="calendar-task-row" key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '11px 0', borderBottom: '2px dashed var(--border)' }}>
                     <Checkbox done={t.done} disabled={timers.busy} onToggle={() => toggleTask(t.id, t.done)} />
+                    <CategoryDot taskId={t.id} />
                     <TaskDifficultyIcon difficulty={task.difficulty} />
                     <span className="task-label" style={{ flex: 1, fontFamily: "'Nunito',sans-serif", fontWeight: 700, fontSize: 15, textDecoration: t.done ? 'line-through' : 'none', color: t.done ? 'var(--text-subtle)' : 'var(--text-primary)' }}>{task.text}</span>
                     <TaskTimerControl task={t} />
@@ -184,7 +188,7 @@ export default function Calendar({ session }) {
                 )
               })}
             </div>
-            <TaskInput onAdd={addTask} placeholder="Add a task for this day…" showDifficulty />
+            <TaskInput onAdd={addTask} placeholder="Add a task for this day…" showDifficulty categories={taskCategories.categories} categoriesReady={taskCategories.ready} suggestionUserId={userId} categoryFor={taskCategories.categoryFor} />
           </div>
         )}
       </div>

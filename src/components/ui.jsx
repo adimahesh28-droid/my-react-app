@@ -1,4 +1,6 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { loadTaskSuggestions } from '../lib/taskSuggestions'
+import './TaskSuggestions.css'
 import taskCompleteFace from '../assets/moods/tasks-complete.png'
 
 // ── Palette ───────────────────────────────────────────────
@@ -155,11 +157,81 @@ export function TaskDifficultyIcon({ difficulty }) {
 }
 
 // ── Task Input ────────────────────────────────────────────
-export function TaskInput({ onAdd, placeholder, showDifficulty = false }) {
+export function TaskInput({ onAdd, placeholder, showDifficulty = false, categories, categoriesReady = true, defaultCategory = '', suggestionUserId, categoryFor }) {
   const [val, setVal] = useState('')
   const [difficulty, setDifficulty] = useState('')
+  const [category, setCategory] = useState(null)
+  const selectedCategory = category ?? defaultCategory
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
+  const [history, setHistory] = useState([])
+  const [suggestionsOpen, setSuggestionsOpen] = useState(false)
+  const [activeIndex, setActiveIndex] = useState(-1)
+  const listId = useId()
+  const inputRef = useRef(null)
+  const request = useRef(0)
+
+  useEffect(() => {
+    request.current++
+    setHistory([])
+    setSuggestionsOpen(false)
+    return () => { request.current++ }
+  }, [suggestionUserId])
+
+  async function openSuggestions() {
+    if (!suggestionUserId) return
+    setSuggestionsOpen(true)
+    const current = ++request.current
+    try {
+      const rows = await loadTaskSuggestions(suggestionUserId)
+      if (current === request.current) setHistory(rows)
+    } catch {
+      // Suggestions are optional. Task entry remains available if history cannot load.
+    }
+  }
+
+  const suggestions = useMemo(() => {
+    const query = val.trim().toLowerCase()
+    const unique = new Map()
+    for (const row of history) {
+      const parsed = parseTaskDifficulty(row.text)
+      const key = parsed.text.trim().toLowerCase().replace(/\s+/g, ' ')
+      if (!key || (query && !key.includes(query))) continue
+      const existing = unique.get(key)
+      if (existing) { existing.count++; continue }
+      unique.set(key, { ...row, parsed, count: 1 })
+    }
+    return [...unique.values()].sort((a, b) => {
+      const starts = item => item.parsed.text.toLowerCase().startsWith(query) ? 1 : 0
+      return starts(b) - starts(a) || b.count - a.count
+    }).slice(0, 6)
+  }, [history, val])
+
+  function chooseSuggestion(item) {
+    setVal(item.parsed.text)
+    setDifficulty(item.parsed.difficulty?.label.toLowerCase() || '')
+    setCategory(categoryFor?.(item.id)?.id || '')
+    setSuggestionsOpen(false)
+    setActiveIndex(-1)
+    setError('')
+    inputRef.current?.focus()
+  }
+
+  function suggestionKeys(event) {
+    if (event.key === 'Escape') { setSuggestionsOpen(false); setActiveIndex(-1); return }
+    if (!suggestions.length || !suggestionUserId) return
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      setSuggestionsOpen(true)
+      setActiveIndex(index => event.key === 'ArrowDown'
+        ? (index + 1) % suggestions.length
+        : (index <= 0 ? suggestions.length - 1 : index - 1))
+    } else if (event.key === 'Enter' && suggestionsOpen && activeIndex >= 0 && suggestions[activeIndex]) {
+      event.preventDefault()
+      chooseSuggestion(suggestions[activeIndex])
+    }
+  }
+  const showSuggestions = Boolean(suggestionUserId && suggestionsOpen && suggestions.length)
   async function submit(event) {
     event?.preventDefault()
     if (!val.trim()) return
@@ -167,9 +239,12 @@ export function TaskInput({ onAdd, placeholder, showDifficulty = false }) {
     setError('')
     try {
       const prefix = difficulty ? `#${difficulty[0].toUpperCase()} ` : ''
-      await onAdd(`${prefix}${val.trim()}`)
+      await onAdd(`${prefix}${val.trim()}`, categories?.some(item => item.id === selectedCategory) ? selectedCategory : '')
       setVal('')
       setDifficulty('')
+      setCategory(null)
+      setSuggestionsOpen(false)
+      setActiveIndex(-1)
     } catch (err) {
       setError(describeError(err) || 'Could not save. Please try again.')
     } finally {
@@ -179,7 +254,14 @@ export function TaskInput({ onAdd, placeholder, showDifficulty = false }) {
   return (
     <div>
       <form className="task-input-form" onSubmit={submit} style={{ display: 'flex', gap: 10 }}>
-        <input value={val} onChange={e => { setVal(e.target.value); setError('') }}
+        <div className="task-entry" onBlur={event => {
+          if (!event.currentTarget.contains(event.relatedTarget)) { setSuggestionsOpen(false); setActiveIndex(-1) }
+        }}>
+        <input ref={inputRef} value={val} onFocus={openSuggestions} onKeyDown={suggestionKeys}
+          role={suggestionUserId ? 'combobox' : undefined} aria-autocomplete={suggestionUserId ? 'list' : undefined}
+          aria-expanded={suggestionUserId ? showSuggestions : undefined} aria-controls={showSuggestions ? listId : undefined}
+          aria-activedescendant={showSuggestions && activeIndex >= 0 ? `${listId}-${activeIndex}` : undefined}
+          onChange={e => { setVal(e.target.value); setError(''); setSuggestionsOpen(Boolean(suggestionUserId)); setActiveIndex(-1) }}
           placeholder={placeholder} disabled={submitting}
           style={{
             flex: 1, fontSize: 15, padding: '11px 16px', borderRadius: 14,
@@ -187,6 +269,16 @@ export function TaskInput({ onAdd, placeholder, showDifficulty = false }) {
             outline: 'none', fontFamily: "'Nunito','Poppins',sans-serif", fontWeight: 600,
             boxShadow: `3px 3px 0 ${PS}`,
           }} />
+        {showSuggestions && <div className="task-suggestions" id={listId} role="listbox" aria-label="Previous tasks">
+          <div className="task-suggestions-heading" aria-hidden="true">Previous tasks</div>
+          {suggestions.map((item, index) => <div key={item.id} id={`${listId}-${index}`} role="option"
+            aria-selected={activeIndex === index} className="task-suggestion"
+            onMouseDown={event => event.preventDefault()} onClick={() => chooseSuggestion(item)}>
+            <span>{item.parsed.text}</span>
+            {item.parsed.difficulty && <small style={{ color: item.parsed.difficulty.color, background: item.parsed.difficulty.background }}>{item.parsed.difficulty.label}</small>}
+          </div>)}
+        </div>}
+        </div>
         {showDifficulty && <select
           aria-label="Task difficulty"
           value={difficulty}
@@ -203,6 +295,11 @@ export function TaskInput({ onAdd, placeholder, showDifficulty = false }) {
           <option value="easy">Easy</option>
           <option value="medium">Medium</option>
           <option value="hard">Hard</option>
+        </select>}
+        {categories && <select className="task-category-input" aria-label="Task category" value={categories.some(item => item.id === selectedCategory) ? selectedCategory : ''}
+          onChange={event => setCategory(event.target.value)} disabled={submitting || !categoriesReady}>
+          <option value="">Category</option>
+          {categories.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select>}
         <button type="submit" disabled={submitting} style={{
           padding: '11px 24px', borderRadius: 14, background: P, color: WHITE,
